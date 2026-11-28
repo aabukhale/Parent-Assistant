@@ -38,16 +38,64 @@ class HomeScreen extends ConsumerWidget {
               AppSpacing.xxxl,
             ),
             children: [
-              Text(
-                l.homeGreeting(user?.firstName ?? ''),
-                style: context.type.bodyLarge?.copyWith(
-                  color: context.mamily.ink2,
+              Container(
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: AlignmentDirectional.topStart,
+                    end: AlignmentDirectional.bottomEnd,
+                    colors: [
+                      Color(0xFF7556D9),
+                      Color(0xFF9B83E9),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF7556D9).withValues(alpha: 0.18),
+                      blurRadius: 24,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                membership?.family.name ?? '',
-                style: context.type.headlineMedium,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l.homeGreeting(user?.firstName ?? ''),
+                            style: context.type.titleLarge?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            membership?.family.name ?? '',
+                            style: context.type.bodyMedium?.copyWith(
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: const Icon(
+                        Icons.family_restroom_rounded,
+                        color: Colors.white,
+                        size: 30,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: AppSpacing.xxl),
               async.when(
@@ -104,8 +152,22 @@ class _ChildDashboardCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
 
-    return AppCard(
-      onTap: () {
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
+      decoration: BoxDecoration(
+        color: context.mamily.surface,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF7556D9).withValues(alpha: 0.08),
+            blurRadius: 20,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: AppCard(
+        borderRadius: BorderRadius.circular(24),
+        onTap: () {
         ref.read(selectedChildIdProvider.notifier).select(summary.childId);
         Navigator.of(context).push(
           MaterialPageRoute(
@@ -140,6 +202,44 @@ class _ChildDashboardCard extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
+          if (summary.screenTimeToday.measured &&
+              summary.screenTimeToday.hasLimit &&
+              summary.screenTimeToday.effectiveLimitMinutes != null &&
+              summary.screenTimeToday.effectiveLimitMinutes! > 0) ...[
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: TweenAnimationBuilder<double>(
+                tween: Tween<double>(
+                  begin: 0,
+                  end: (summary.screenTimeToday.usedMinutes /
+                          summary.screenTimeToday.effectiveLimitMinutes!)
+                      .clamp(0.0, 1.0)
+                      .toDouble(),
+                ),
+                duration: const Duration(milliseconds: 850),
+                curve: Curves.easeOutCubic,
+                builder: (context, progress, _) {
+                  return LinearProgressIndicator(
+                    value: progress,
+                    minHeight: 9,
+                    backgroundColor: context.mamily.surfaceStrong,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      context.mamily.action,
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              '${formatDurationMinutes(context, summary.screenTimeToday.usedMinutes)} / '
+              '${formatDurationMinutes(context, summary.screenTimeToday.effectiveLimitMinutes!)}',
+              style: context.type.bodySmall?.copyWith(
+                color: context.mamily.ink2,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
           Wrap(
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,
@@ -189,6 +289,7 @@ class _ChildDashboardCard extends ConsumerWidget {
             ],
           ),
         ],
+      ),
       ),
     );
   }

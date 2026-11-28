@@ -28,15 +28,19 @@ class AppConfig {
   /// Safe, redacted request/response logging. Debug builds only.
   final bool enableRequestLogging;
 
-  static const String _rawBaseUrl = String.fromEnvironment(
-    'API_BASE_URL',
-    // Sensible default for the most common local setup (iOS simulator / desktop).
-    // Android emulators must override with http://10.0.2.2:8000/api/v1.
-    defaultValue: 'http://127.0.0.1:8000/api/v1',
-  );
+  static const String _rawBaseUrl = String.fromEnvironment('API_BASE_URL');
+
+  static String get _defaultBaseUrl {
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      return 'http://10.0.2.2:8000/api/v1';
+    }
+    return 'http://127.0.0.1:8000/api/v1';
+  }
 
   factory AppConfig.fromEnvironment() {
-    var base = _rawBaseUrl.trim();
+    var base = _rawBaseUrl.trim().isNotEmpty
+        ? _rawBaseUrl.trim()
+        : _defaultBaseUrl;
     // Tolerate a trailing slash so callers can always use relative paths.
     if (base.endsWith('/')) {
       base = base.substring(0, base.length - 1);

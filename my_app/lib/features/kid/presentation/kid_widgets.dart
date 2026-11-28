@@ -285,7 +285,7 @@ class KidCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AppCard(
     onTap: onTap,
-    color: color,
+    color: color ?? const Color(0xFFFFFFFF),
     semanticLabel: semanticLabel,
     borderRadius: AppRadii.xlAll,
     padding: padding ?? const EdgeInsets.all(AppSpacing.lg),

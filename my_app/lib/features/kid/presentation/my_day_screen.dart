@@ -18,10 +18,20 @@ import 'task_sheet.dart';
 /// "Today": one obvious next step, what is paused and why, today's plan, and
 /// what the child is working towards. Every item is real data for this child.
 class MyDayScreen extends ConsumerWidget {
-  const MyDayScreen({super.key, this.onOpenRewards, this.onOpenTogether});
+  const MyDayScreen({
+    super.key,
+    this.onOpenRewards,
+    this.onOpenTogether,
+    this.onOpenScreenTime,
+    this.onOpenProfile,
+    this.onOpenDiscover,
+  });
 
   final VoidCallback? onOpenRewards;
   final VoidCallback? onOpenTogether;
+  final VoidCallback? onOpenScreenTime;
+  final VoidCallback? onOpenProfile;
+  final VoidCallback? onOpenDiscover;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -36,73 +46,116 @@ class MyDayScreen extends ConsumerWidget {
         ..invalidate(kidActivitiesProvider);
     }
 
-    return SafeArea(
-      bottom: false,
-      child: AppContentFrame(
-        maxWidth: 720,
-        child: async.when(
-          skipLoadingOnRefresh: true,
-          loading: () => const LoadingView(),
-          error: (e, _) => ErrorRetryView(error: e, onRetry: refresh),
-          data: (fresh) => RefreshIndicator(
-            onRefresh: refresh,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                AppSpacing.lg,
-                AppSpacing.lg,
-                AppSpacing.xxxl,
-              ),
-              children: [
-                _Header(
-                  day: fresh.value,
-                  name: session?.name ?? '',
-                  avatarKey: session?.avatarKey,
-                  avatarColor: session?.avatarColor,
-                  seed: session?.childId,
+    return ColoredBox(
+      // Match the soft lavender page background used by the parent home.
+      color: const Color(0xFFF8F5FF),
+      child: SafeArea(
+        bottom: false,
+        child: AppContentFrame(
+          maxWidth: 720,
+          child: async.when(
+            skipLoadingOnRefresh: true,
+            loading: () => const LoadingView(),
+            error: (e, _) => ErrorRetryView(error: e, onRetry: refresh),
+            data: (fresh) => RefreshIndicator(
+              onRefresh: refresh,
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(
+                  0,
+                  0,
+                  0,
+                  AppSpacing.xxxl + 100,
                 ),
-                if (fresh.fromCache) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  FreshnessLine(fetchedAt: fresh.fetchedAt, fromCache: true),
-                ],
-                const SizedBox(height: AppSpacing.lg),
-                const _ScreenTimeStatus(),
-                if (journey != null && journey.isLive) ...[
-                  JourneyBanner(journey: journey),
-                  const SizedBox(height: AppSpacing.lg),
-                ],
-                _NextStepCard(day: fresh.value),
-                if (fresh.value.newEncouragements.isNotEmpty) ...[
-                  KidSectionTitle(context.l10n.kidMessages),
-                  for (final e in fresh.value.newEncouragements)
-                    _MessageCard(e: e, onOpen: onOpenTogether),
-                ],
-                if (!fresh.value.checkedInToday) ...[
-                  const SizedBox(height: AppSpacing.lg),
-                  const _MoodPrompt(),
-                ],
-                if (fresh.value.timeline.isNotEmpty) ...[
-                  KidSectionTitle(context.l10n.kidTodayPlan),
-                  for (final item in fresh.value.timeline) ...[
-                    _TimelineTile(item: item),
-                    const SizedBox(height: AppSpacing.md),
+                children: [
+                  _Header(
+                    day: fresh.value,
+                    name: session?.name ?? '',
+                    avatarKey: session?.avatarKey,
+                    avatarColor: session?.avatarColor,
+                    seed: session?.childId,
+                    onOpenProfile: onOpenProfile,
+                  ),
+                  if (fresh.fromCache) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    FreshnessLine(fetchedAt: fresh.fetchedAt, fromCache: true),
                   ],
-                ],
-                if (fresh.value.rewardGoal != null) ...[
-                  KidSectionTitle(context.l10n.kidSavingFor),
-                  _GoalCard(
-                    goal: fresh.value.rewardGoal!,
-                    balance: fresh.value.pointsBalance,
-                    onTap: onOpenRewards,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 7,
+                    ),
+                    child: OutlinedButton.icon(
+                      onPressed: onOpenDiscover,
+                      icon: const Icon(Icons.auto_awesome_rounded),
+                      label: const Text('اكتشف روتيني وتحديات عائلتي'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: const Color(0xFF7651BA),
+                        side: const BorderSide(color: Color(0xFFD6C2FF)),
+                        minimumSize: const Size.fromHeight(48),
+                      ),
+                    ),
+                  ),
+                  const _ScreenTimeStatus(),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
+                    child: OutlinedButton.icon(
+                      onPressed: onOpenScreenTime,
+                      icon: const Icon(Icons.pie_chart_rounded),
+                      label: const Text('تفاصيل وقت الشاشة'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: const Color(0xFF7651BA),
+                        side: const BorderSide(color: Color(0xFFD9C9FF)),
+                        minimumSize: const Size.fromHeight(48),
+                      ),
+                    ),
+                  ),
+                  if (journey != null && journey.isLive) ...[
+                    JourneyBanner(journey: journey),
+                    const SizedBox(height: AppSpacing.lg),
+                  ],
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: _NextStepCard(day: fresh.value),
+                  ),
+                  if (fresh.value.newEncouragements.isNotEmpty) ...[
+                    KidSectionTitle(context.l10n.kidMessages),
+                    for (final e in fresh.value.newEncouragements)
+                      _MessageCard(e: e, onOpen: onOpenTogether),
+                  ],
+                  if (!fresh.value.checkedInToday) ...[
+                    const SizedBox(height: AppSpacing.lg),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 12),
+                      child: _MoodPrompt(),
+                    ),
+                  ],
+                  if (fresh.value.timeline.isNotEmpty) ...[
+                    KidSectionTitle(context.l10n.kidTodayPlan),
+                    for (final item in fresh.value.timeline) ...[
+                      _TimelineTile(item: item),
+                      const SizedBox(height: AppSpacing.md),
+                    ],
+                  ],
+                  if (fresh.value.rewardGoal != null) ...[
+                    KidSectionTitle(context.l10n.kidSavingFor),
+                    _GoalCard(
+                      goal: fresh.value.rewardGoal!,
+                      balance: fresh.value.pointsBalance,
+                      onTap: onOpenRewards,
+                    ),
+                  ],
+                  if (fresh.value.goals.isNotEmpty) ...[
+                    KidSectionTitle(context.l10n.kidMyGoals),
+                    for (final g in fresh.value.goals)
+                      _LearningGoalRow(goal: g),
+                  ],
+                  KidSectionTitle(context.l10n.kidActivitiesTitle),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 12),
+                    child: KidActivitiesSection(),
                   ),
                 ],
-                if (fresh.value.goals.isNotEmpty) ...[
-                  KidSectionTitle(context.l10n.kidMyGoals),
-                  for (final g in fresh.value.goals) _LearningGoalRow(goal: g),
-                ],
-                KidSectionTitle(context.l10n.kidActivitiesTitle),
-                const KidActivitiesSection(),
-              ],
+              ),
             ),
           ),
         ),
@@ -118,6 +171,7 @@ class _Header extends StatelessWidget {
     this.avatarKey,
     this.avatarColor,
     this.seed,
+    this.onOpenProfile,
   });
 
   final MyDay day;
@@ -125,6 +179,7 @@ class _Header extends StatelessWidget {
   final String? avatarKey;
   final String? avatarColor;
   final String? seed;
+  final VoidCallback? onOpenProfile;
 
   @override
   Widget build(BuildContext context) {
@@ -134,48 +189,273 @@ class _Header extends StatelessWidget {
       'evening' => l.kidGreetingEvening(name),
       _ => l.kidGreetingMorning(name),
     };
-    final avatar = ChildAvatar(
-      name: name,
-      avatarKey: avatarKey,
-      colorHex: avatarColor,
-      seed: seed,
-      size: 60,
-    );
-    final title = Semantics(
-      header: true,
-      child: Text(greeting, style: context.type.headlineSmall),
-    );
-    final points = PointsPill(points: day.pointsBalance, large: true);
-    final help = _HelpButton();
 
-    // With large text the greeting gets its own full-width line.
-    if (MediaQuery.textScalerOf(context).scale(1) > 1.3) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(children: [avatar, const Spacer(), help]),
-          const SizedBox(height: AppSpacing.md),
-          title,
-          const SizedBox(height: AppSpacing.sm),
-          points,
-        ],
-      );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            avatar,
-            const SizedBox(width: AppSpacing.md),
-            Expanded(child: title),
-            const SizedBox(width: AppSpacing.sm),
-            help,
-          ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        // Reference proportions, measured in logical pixels rather than the
+        // desktop screenshot's enlarged emulator pixels.
+        final heroHeight = (width * .63).clamp(225.0, 310.0);
+        final narrow = width < 375;
+        return SizedBox(
+          width: width,
+          height: heroHeight,
+          child: ClipRRect(
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(34),
+              topRight: Radius.circular(34),
+            ),
+            child: Stack(
+              clipBehavior: Clip.hardEdge,
+              children: [
+                const Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Color(0xFFD6C2F5),
+                          Color(0xFFF0E4FA),
+                          Color(0xFFE2D3FA),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned.fill(
+                  child: CustomPaint(painter: _HeroWavePainter()),
+                ),
+                // Place the mascot below the greeting; crop the lower body.
+                Positioned(
+                  left: -width * .065,
+                  bottom: -heroHeight * .35,
+                  width: width * .65,
+                  height: heroHeight * 1.13,
+                  child: const _KidMascot(),
+                ),
+                Positioned(top: 12, left: 14, child: _HelpButton()),
+                Positioned(
+                  top: 12,
+                  right: 14,
+                  child: GestureDetector(
+                    onTap: onOpenProfile,
+                    child: ChildAvatar(
+                      name: name,
+                      avatarKey: avatarKey,
+                      colorHex: avatarColor,
+                      seed: seed,
+                      size: narrow ? 50 : 57,
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: heroHeight * .24,
+                  left: width * .47,
+                  child: const Icon(
+                    Icons.star_rounded,
+                    size: 31,
+                    color: Color(0xFFFFCC33),
+                    shadows: [Shadow(color: Color(0x33AC7D25), blurRadius: 7)],
+                  ),
+                ),
+                Positioned(
+                  top: heroHeight * .39,
+                  left: width * .48,
+                  right: 18,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      SizedBox(
+                        height: 38,
+                        width: double.infinity,
+                        child: FittedBox(
+                          alignment: Alignment.centerRight,
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            greeting,
+                            maxLines: 1,
+                            softWrap: false,
+                            textDirection: Directionality.of(context),
+                            style: const TextStyle(
+                              fontSize: 25,
+                              height: 1.0,
+                              fontWeight: FontWeight.w900,
+                              color: Color(0xFF30206C),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 18,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF2E9FF),
+                            borderRadius: BorderRadius.circular(32),
+                            border: Border.all(color: const Color(0xFFC8A8F7)),
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Color(0x337D58B5),
+                                blurRadius: 11,
+                                offset: Offset(0, 5),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            // Explicit LTR: number on the left, star on the right,
+                            // regardless of Arabic/Hebrew locale.
+                            textDirection: TextDirection.ltr,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                '${day.pointsBalance}',
+                                textDirection: TextDirection.ltr,
+                                style: const TextStyle(
+                                  fontSize: 23,
+                                  fontWeight: FontWeight.w900,
+                                  color: Color(0xFF62439C),
+                                ),
+                              ),
+                              const SizedBox(width: 9),
+                              const Icon(
+                                Icons.star_rounded,
+                                color: Color(0xFFFFCC33),
+                                size: 27,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _HeroWavePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final top = Path()
+      ..moveTo(0, size.height * .16)
+      ..cubicTo(
+        size.width * .25,
+        -size.height * .03,
+        size.width * .50,
+        size.height * .18,
+        size.width * .72,
+        size.height * .17,
+      )
+      ..cubicTo(
+        size.width * .85,
+        size.height * .16,
+        size.width * .90,
+        size.height * .05,
+        size.width,
+        size.height * .10,
+      )
+      ..lineTo(size.width, 0)
+      ..lineTo(0, 0)
+      ..close();
+    canvas.drawPath(top, Paint()..color = const Color(0x66FFFFFF));
+
+    final farHills = Path()
+      ..moveTo(0, size.height * .91)
+      ..cubicTo(
+        size.width * .16,
+        size.height * .85,
+        size.width * .30,
+        size.height * .96,
+        size.width * .45,
+        size.height * .93,
+      )
+      ..cubicTo(
+        size.width * .59,
+        size.height * .79,
+        size.width * .70,
+        size.height * .86,
+        size.width * .82,
+        size.height * .91,
+      )
+      ..quadraticBezierTo(
+        size.width * .92,
+        size.height * .86,
+        size.width,
+        size.height * .79,
+      )
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(farHills, Paint()..color = const Color(0x66B9A3F5));
+    final nearHills = Path()
+      ..moveTo(0, size.height * .96)
+      ..quadraticBezierTo(
+        size.width * .27,
+        size.height * .91,
+        size.width * .53,
+        size.height * .97,
+      )
+      ..quadraticBezierTo(
+        size.width * .75,
+        size.height * .84,
+        size.width,
+        size.height * .97,
+      )
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(nearHills, Paint()..color = const Color(0x55A98DF4));
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// A real frame-by-frame wave: the paw and face move independently.
+/// Tap to replay the greeting without changing any parent/child API logic.
+class _KidMascot extends StatefulWidget {
+  const _KidMascot();
+
+  @override
+  State<_KidMascot> createState() => _KidMascotState();
+}
+
+class _KidMascotState extends State<_KidMascot> {
+  int _playCount = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    return Semantics(
+      button: true,
+      label: 'Friendly bear waving hello',
+      child: GestureDetector(
+        onTap: () {
+          if (!reduceMotion) setState(() => _playCount++);
+        },
+        child: Image.asset(
+          reduceMotion
+              ? 'assets/images/kid_bear_3d.png'
+              : 'assets/images/kid_bear_wave.gif',
+          key: ValueKey(_playCount),
+          width: double.infinity,
+          height: double.infinity,
+          fit: BoxFit.contain,
+          gaplessPlayback: false,
+          errorBuilder: (context, error, stackTrace) =>
+              const Text('🐻', style: TextStyle(fontSize: 72)),
         ),
-        const SizedBox(height: AppSpacing.sm),
-        points,
-      ],
+      ),
     );
   }
 }
@@ -193,8 +473,10 @@ class _NextStepCard extends ConsumerWidget {
 
     if (next == null) {
       final allDone = day.timeline.isNotEmpty;
-      return KidCard(
-        color: allDone ? c.success.background : c.surfaceMuted,
+      return _KidPastelPanel(
+        colors: allDone
+            ? const [Color(0xFFE4F8E9), Color(0xFFF2FFF4)]
+            : const [Color(0xFFE9DCFF), Color(0xFFF8F3FF)],
         child: Row(
           children: [
             IconTile(
@@ -209,7 +491,10 @@ class _NextStepCard extends ConsumerWidget {
             Expanded(
               child: Text(
                 allDone ? l.kidAllDone : l.kidNothingToday,
-                style: context.type.titleMedium,
+                style: context.type.titleMedium?.copyWith(
+                  color: const Color(0xFF30206C),
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
           ],
@@ -255,7 +540,14 @@ class _NextStepCard extends ConsumerWidget {
           end: AlignmentDirectional.bottomEnd,
           colors: [c.warning.background, c.brand.background],
         ),
-        border: Border.all(color: c.warning.border),
+        border: Border.all(color: c.warning.border, width: 1.5),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x228F76B7),
+            blurRadius: 18,
+            offset: Offset(0, 8),
+          ),
+        ],
       ),
       padding: const EdgeInsets.all(AppSpacing.xl),
       child: Column(
@@ -380,7 +672,7 @@ class _TimelineTile extends StatelessWidget {
                       Text(
                         l.kidPointsValue(task.points),
                         style: context.type.labelLarge?.copyWith(
-                          color: c.warning.foreground,
+                          color: const Color(0xFF9064CF),
                         ),
                       ),
                     if (event?['location'] case final String loc
@@ -412,19 +704,20 @@ class _GoalCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.mamily;
     final l = context.l10n;
-    return KidCard(
+    return _KidPastelPanel(
+      colors: const [Color(0xFFE8D9FF), Color(0xFFF7F0FF)],
       onTap: onTap,
       child: Row(
         children: [
           ProgressRing(
             value: goal.progress,
             size: 72,
-            color: c.warning.foreground,
+            color: const Color(0xFF9064CF),
             semanticsLabel: goal.title,
             center: Icon(
               Icons.card_giftcard_rounded,
               size: 30,
-              color: c.warning.foreground,
+              color: const Color(0xFF9064CF),
             ),
           ),
           const SizedBox(width: AppSpacing.lg),
@@ -461,60 +754,113 @@ class _MoodPrompt extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return KidCard(
-      color: context.mamily.info.background,
+    return _KidPastelPanel(
+      colors: const [Color(0xFFE5DCFF), Color(0xFFF2E9FF)],
+      inset: 14,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l.kidHowFeel, style: context.type.titleMedium),
-          const SizedBox(height: AppSpacing.md),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final m in moods)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      end: AppSpacing.sm,
-                    ),
-                    child: Semantics(
-                      button: true,
-                      label: moodLabel(l, m),
-                      excludeSemantics: true,
-                      child: InkWell(
-                        borderRadius: AppRadii.largeAll,
-                        onTap: () => showMoodSheet(context, initialMood: m),
-                        child: Container(
-                          width: 76,
-                          padding: const EdgeInsets.symmetric(
-                            vertical: AppSpacing.sm,
-                          ),
-                          decoration: BoxDecoration(
-                            color: context.mamily.surface,
-                            borderRadius: AppRadii.largeAll,
-                          ),
-                          child: Column(
-                            children: [
-                              Icon(
-                                moodIcon(m),
-                                size: 32,
-                                color: context.mamily.info.foreground,
+          Text(
+            l.kidHowFeel,
+            textAlign: TextAlign.right,
+            style: context.type.titleLarge?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: const Color(0xFF30206C),
+            ),
+          ),
+          const SizedBox(height: 16),
+          LayoutBuilder(
+            builder: (context, box) {
+              const gap = 8.0;
+              final tileWidth = ((box.maxWidth - gap * 3) / 4).clamp(
+                62.0,
+                105.0,
+              );
+              return SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (var i = 0; i < moods.length; i++) ...[
+                      if (i > 0) const SizedBox(width: gap),
+                      Semantics(
+                        button: true,
+                        label: moodLabel(l, moods[i]),
+                        excludeSemantics: true,
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: () =>
+                                showMoodSheet(context, initialMood: moods[i]),
+                            borderRadius: BorderRadius.circular(26),
+                            child: Container(
+                              width: tileWidth,
+                              height: 108,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 3,
+                                vertical: 9,
                               ),
-                              const SizedBox(height: AppSpacing.xs),
-                              Text(
-                                moodLabel(l, m),
-                                style: context.type.labelMedium,
-                                textAlign: TextAlign.center,
-                                maxLines: 2,
+                              decoration: BoxDecoration(
+                                color: const Color(0xEFFFFFFF),
+                                borderRadius: BorderRadius.circular(26),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Color(0x22796BAA),
+                                    blurRadius: 11,
+                                    offset: Offset(0, 5),
+                                  ),
+                                ],
                               ),
-                            ],
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  if (i < 4)
+                                    Image.asset(
+                                      'assets/images/mood_3d_$i.png',
+                                      width: 61,
+                                      height: 61,
+                                      fit: BoxFit.contain,
+                                      errorBuilder:
+                                          (context, error, stackTrace) => Text(
+                                            const ['😄', '😊', '😐', '😴'][i],
+                                            style: const TextStyle(
+                                              fontSize: 46,
+                                            ),
+                                          ),
+                                    )
+                                  else
+                                    Text(
+                                      const [
+                                        '😄',
+                                        '😊',
+                                        '😐',
+                                        '😴',
+                                        '😢',
+                                        '😠',
+                                      ][i % 6],
+                                      style: const TextStyle(fontSize: 46),
+                                    ),
+                                  const SizedBox(height: 5),
+                                  Text(
+                                    moodLabel(l, moods[i]),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.center,
+                                    style: context.type.labelMedium?.copyWith(
+                                      color: const Color(0xFF30206C),
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
-              ],
-            ),
+                    ],
+                  ],
+                ),
+              );
+            },
           ),
         ],
       ),
@@ -533,8 +879,8 @@ class _MessageCard extends ConsumerWidget {
     final c = context.mamily;
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: KidCard(
-        color: c.sleep.background,
+      child: _KidPastelPanel(
+        colors: const [Color(0xFFEAE4FF), Color(0xFFF8F2FF)],
         onTap: () {
           ref.read(kidActionsProvider).markSeen(e.id);
           onOpen?.call();
@@ -580,7 +926,8 @@ class _LearningGoalRow extends StatelessWidget {
     final progress = (goal['progress'] as num?)?.toDouble();
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-      child: KidCard(
+      child: _KidPastelPanel(
+        colors: const [Color(0xFFE6F5FF), Color(0xFFF1F7FF)],
         child: Row(
           children: [
             const IconTile(icon: Icons.flag_rounded, size: 44),
@@ -616,19 +963,46 @@ class _LearningGoalRow extends StatelessWidget {
 class _HelpButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final c = context.mamily;
-    return FilledButton.icon(
-      style: FilledButton.styleFrom(
-        backgroundColor: c.danger.background,
-        foregroundColor: c.danger.foreground,
-        side: BorderSide(color: c.danger.border),
-        minimumSize: const Size(0, 52),
+    final locale = Localizations.localeOf(context).languageCode;
+    final label = locale == 'ar'
+        ? 'مساعدة SOS'
+        : locale == 'he'
+        ? 'עזרה SOS'
+        : 'SOS ${context.l10n.kidHelp}';
+
+    return Material(
+      color: const Color(0xFFFFF4F1),
+      elevation: 5,
+      shadowColor: const Color(0x668D5D71),
+      shape: StadiumBorder(
+        side: const BorderSide(color: Color(0xFFFF776F), width: 1.1),
       ),
-      onPressed: () => Navigator.of(
-        context,
-      ).push(MaterialPageRoute<void>(builder: (_) => const KidHelpScreen())),
-      icon: const Icon(Icons.sos_rounded),
-      label: Text(context.l10n.kidHelp),
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: () => Navigator.of(
+          context,
+        ).push(MaterialPageRoute<void>(builder: (_) => const KidHelpScreen())),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            textDirection: TextDirection.ltr,
+            children: [
+              const Text('🚨', style: TextStyle(fontSize: 25)),
+              const SizedBox(width: 9),
+              Text(
+                label,
+                textDirection: TextDirection.rtl,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w900,
+                  color: Color(0xFFD02B25),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -687,8 +1061,11 @@ class _ScreenTimeStatus extends ConsumerWidget {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-      child: KidCard(
-        color: paused ? c.sleep.background : tone.background,
+      child: _KidPastelPanel(
+        inset: 14,
+        colors: paused
+            ? const [Color(0xFFEAE3FF), Color(0xFFF7F1FF)]
+            : const [Color(0xFFF0E9FF), Color(0xFFF8F2FF)],
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -732,11 +1109,64 @@ class _ScreenTimeStatus extends ConsumerWidget {
               )
             else
               OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(54),
+                  side: const BorderSide(color: Color(0xFF352173), width: 1.4),
+                  shape: const StadiumBorder(),
+                  foregroundColor: const Color(0xFF30206C),
+                ),
                 onPressed: () => askForMoreTime(context, ref),
                 icon: const Icon(Icons.more_time_rounded),
                 label: Text(l.kidAskMoreTime),
               ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Decorative kid-only panel. It never changes the data or tap actions.
+class _KidPastelPanel extends StatelessWidget {
+  const _KidPastelPanel({
+    required this.colors,
+    required this.child,
+    this.onTap,
+    this.inset = 20,
+  });
+
+  final double inset;
+  final List<Color> colors;
+  final Widget child;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final decoration = BoxDecoration(
+      gradient: LinearGradient(
+        begin: AlignmentDirectional.topStart,
+        end: AlignmentDirectional.bottomEnd,
+        colors: colors,
+      ),
+      borderRadius: BorderRadius.circular(27),
+      border: Border.all(color: const Color(0x44E6D8FF), width: 0.5),
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x237E68A0),
+          blurRadius: 20,
+          offset: Offset(0, 9),
+        ),
+      ],
+    );
+    return Container(
+      width: double.infinity,
+      decoration: decoration,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(24),
+          child: Padding(padding: EdgeInsets.all(inset), child: child),
         ),
       ),
     );

@@ -497,7 +497,13 @@ class _QuickCheckinsState extends ConsumerState<QuickCheckins> {
               SizedBox(
                 width: w,
                 child: KidCard(
-                  color: tone.background,
+                  color: switch (kind) {
+                    'arrived' => const Color(0xFFECE2FF),
+                    'okay' => const Color(0xFFF4EDFF),
+                    'pick_me_up' => const Color(0xFFE8DCFF),
+                    'call_me' => const Color(0xFFF1E8FF),
+                    _ => tone.background,
+                  },
                   semanticLabel: label,
                   onTap: _busy == null ? () => _send(kind) : null,
                   padding: const EdgeInsets.symmetric(
@@ -512,7 +518,11 @@ class _QuickCheckinsState extends ConsumerState<QuickCheckins> {
                               height: 32,
                               child: CircularProgressIndicator(strokeWidth: 3),
                             )
-                          : Icon(icon, size: 32, color: tone.foreground),
+                          : Icon(
+                              icon,
+                              size: 32,
+                              color: const Color(0xFF7651BA),
+                            ),
                       const SizedBox(height: AppSpacing.sm),
                       Text(
                         label,

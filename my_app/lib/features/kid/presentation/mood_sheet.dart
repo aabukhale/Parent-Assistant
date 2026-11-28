@@ -14,6 +14,7 @@ Future<void> showMoodSheet(BuildContext context, {String? initialMood}) {
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
+    backgroundColor: const Color(0xFFF8F5FF),
     builder: (_) => _MoodSheet(initialMood: initialMood),
   );
 }

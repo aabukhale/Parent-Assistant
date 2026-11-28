@@ -49,10 +49,7 @@ Future<void> askForMoreTime(BuildContext context, WidgetRef ref) async {
   final why = reason.text.trim();
 
   // Let the bottom-sheet closing animation finish before disposal.
-  Future<void>.delayed(
-    const Duration(milliseconds: 400),
-    reason.dispose,
-  );
+  Future<void>.delayed(const Duration(milliseconds: 400), reason.dispose);
 
   if (!ok || !context.mounted) return;
   try {
@@ -214,9 +211,22 @@ class KidActivitiesSection extends ConsumerWidget {
             .toList();
         if (open.isEmpty) {
           return KidCard(
+            color: const Color(0xFFFFFFFF),
             child: Row(
               children: [
-                const IconTile(icon: Icons.eco_rounded, size: 44),
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEDE4FF),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const Icon(
+                    Icons.eco_rounded,
+                    size: 25,
+                    color: Color(0xFF7651BA),
+                  ),
+                ),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Text(
@@ -236,9 +246,22 @@ class KidActivitiesSection extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                 child: KidCard(
+                  color: const Color(0xFFFFFFFF),
                   child: Row(
                     children: [
-                      const IconTile(icon: Icons.science_rounded, size: 44),
+                      Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEDE4FF),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: const Icon(
+                          Icons.science_rounded,
+                          size: 25,
+                          color: Color(0xFF7651BA),
+                        ),
+                      ),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
                         child: Text(

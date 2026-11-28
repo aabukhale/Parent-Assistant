@@ -132,7 +132,7 @@ class _MamilyAppState extends ConsumerState<MamilyApp> {
       navigatorKey: rootNavigatorKey,
       debugShowCheckedModeBanner: false,
       onGenerateTitle: (context) => context.l10n.appTitle,
-      theme: isChild ? AppTheme.kid : AppTheme.light,
+      theme: isChild ? AppTheme.kid : AppTheme.parent,
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,

@@ -23,113 +23,143 @@ class KidRewardsScreen extends ConsumerWidget {
         ..invalidate(kidWishesProvider);
     }
 
-    return SafeArea(
-      bottom: false,
-      child: AppContentFrame(
-        maxWidth: 720,
-        child: rewards.when(
-          skipLoadingOnRefresh: true,
-          loading: () => const LoadingView(),
-          error: (e, _) => ErrorRetryView(error: e, onRetry: refresh),
-          data: (fresh) {
-            final catalog = fresh.value;
-            final saving = catalog.rewards
-                .where((r) => r.isSavingFor)
-                .firstOrNull;
-            return RefreshIndicator(
-              onRefresh: refresh,
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg,
-                  AppSpacing.lg,
-                  AppSpacing.lg,
-                  AppSpacing.xxxl,
-                ),
-                children: [
-                  _BalanceHero(balance: catalog.balance),
-                  if (fresh.fromCache) ...[
-                    const SizedBox(height: AppSpacing.sm),
-                    FreshnessLine(fetchedAt: fresh.fetchedAt, fromCache: true),
-                  ],
-                  if (saving != null) ...[
-                    KidSectionTitle(l.kidSavingFor),
-                    _RewardCard(reward: saving, highlight: true),
-                  ],
-                  KidSectionTitle(l.kidTabRewards),
-                  if (catalog.rewards.isEmpty)
-                    EmptyView(
-                      icon: Icons.card_giftcard_rounded,
-                      message: l.kidNoRewards,
-                    )
-                  else
-                    LayoutBuilder(
-                      builder: (context, box) {
-                        final columns = box.maxWidth > 560 ? 2 : 1;
-                        final items = catalog.rewards
-                            .where((r) => !r.isSavingFor)
-                            .toList();
-                        return Wrap(
-                          spacing: AppSpacing.md,
-                          runSpacing: AppSpacing.md,
-                          children: [
-                            for (final r in items)
-                              SizedBox(
-                                width: columns == 1
-                                    ? box.maxWidth
-                                    : (box.maxWidth - AppSpacing.md) / 2,
-                                child: _RewardCard(reward: r),
-                              ),
-                          ],
-                        );
-                      },
-                    ),
-                  KidSectionTitle(
-                    l.kidMyIdeas,
-                    trailing: TextButton.icon(
-                      onPressed: () => _suggest(context, ref),
-                      icon: const Icon(Icons.lightbulb_outline_rounded),
-                      label: Text(l.kidSuggestReward),
-                    ),
+    return ColoredBox(
+      color: const Color(0xFFF8F5FF),
+      child: SafeArea(
+        bottom: false,
+        child: AppContentFrame(
+          maxWidth: 720,
+          child: rewards.when(
+            skipLoadingOnRefresh: true,
+            loading: () => const LoadingView(),
+            error: (e, _) => ErrorRetryView(error: e, onRetry: refresh),
+            data: (fresh) {
+              final catalog = fresh.value;
+              final saving = catalog.rewards
+                  .where((r) => r.isSavingFor)
+                  .firstOrNull;
+              return RefreshIndicator(
+                onRefresh: refresh,
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    AppSpacing.lg,
+                    AppSpacing.lg,
+                    AppSpacing.xxxl,
                   ),
-                  ...wishes.maybeWhen(
-                    data: (w) => w.value.isEmpty
-                        ? [
-                            KidCard(
-                              onTap: () => _suggest(context, ref),
-                              child: Row(
-                                children: [
-                                  const Text(
-                                    '💡',
-                                    style: TextStyle(fontSize: 32),
-                                  ),
-                                  const SizedBox(width: AppSpacing.md),
-                                  Expanded(
-                                    child: Text(
-                                      l.kidSuggestTitle,
-                                      style: context.type.titleSmall,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                  children: [
+                    _BalanceHero(balance: catalog.balance),
+                    if (fresh.fromCache) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      FreshnessLine(
+                        fetchedAt: fresh.fetchedAt,
+                        fromCache: true,
+                      ),
+                    ],
+                    if (saving != null) ...[
+                      KidSectionTitle(l.kidSavingFor),
+                      _RewardCard(reward: saving, highlight: true),
+                    ],
+                    KidSectionTitle(l.kidTabRewards),
+                    if (catalog.rewards.isEmpty)
+                      Column(
+                        children: [
+                          const SizedBox(height: AppSpacing.lg),
+                          Container(
+                            width: 64,
+                            height: 64,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFFE9DEFF),
+                              shape: BoxShape.circle,
                             ),
-                          ]
-                        : [for (final wish in w.value) _WishRow(wish: wish)],
-                    orElse: () => const [SizedBox.shrink()],
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  OutlinedButton.icon(
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const KidPointsHistoryScreen(),
+                            child: const Icon(
+                              Icons.card_giftcard_rounded,
+                              size: 30,
+                              color: Color(0xFF7651BA),
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          Text(
+                            l.kidNoRewards,
+                            textAlign: TextAlign.center,
+                            style: context.type.bodyMedium?.copyWith(
+                              color: const Color(0xFF66548A),
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                        ],
+                      )
+                    else
+                      LayoutBuilder(
+                        builder: (context, box) {
+                          final columns = box.maxWidth > 560 ? 2 : 1;
+                          final items = catalog.rewards
+                              .where((r) => !r.isSavingFor)
+                              .toList();
+                          return Wrap(
+                            spacing: AppSpacing.md,
+                            runSpacing: AppSpacing.md,
+                            children: [
+                              for (final r in items)
+                                SizedBox(
+                                  width: columns == 1
+                                      ? box.maxWidth
+                                      : (box.maxWidth - AppSpacing.md) / 2,
+                                  child: _RewardCard(reward: r),
+                                ),
+                            ],
+                          );
+                        },
+                      ),
+                    KidSectionTitle(
+                      l.kidMyIdeas,
+                      trailing: TextButton.icon(
+                        onPressed: () => _suggest(context, ref),
+                        icon: const Icon(Icons.lightbulb_outline_rounded),
+                        label: Text(l.kidSuggestReward),
                       ),
                     ),
-                    icon: const Icon(Icons.receipt_long_rounded),
-                    label: Text(l.kidPointsHistory),
-                  ),
-                ],
-              ),
-            );
-          },
+                    ...wishes.maybeWhen(
+                      data: (w) => w.value.isEmpty
+                          ? [
+                              KidCard(
+                                onTap: () => _suggest(context, ref),
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.lightbulb_rounded,
+                                      size: 32,
+                                      color: Color(0xFF9065D2),
+                                    ),
+                                    const SizedBox(width: AppSpacing.md),
+                                    Expanded(
+                                      child: Text(
+                                        l.kidSuggestTitle,
+                                        style: context.type.titleSmall,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ]
+                          : [for (final wish in w.value) _WishRow(wish: wish)],
+                      orElse: () => const [SizedBox.shrink()],
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    OutlinedButton.icon(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const KidPointsHistoryScreen(),
+                        ),
+                      ),
+                      icon: const Icon(Icons.receipt_long_rounded),
+                      label: Text(l.kidPointsHistory),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -152,33 +182,73 @@ class _BalanceHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.mamily;
     final l = context.l10n;
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.xl),
+      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 24),
       decoration: BoxDecoration(
-        borderRadius: AppRadii.xlAll,
-        gradient: LinearGradient(colors: [c.warning.background, c.surface]),
-        border: Border.all(color: c.warning.border),
+        borderRadius: BorderRadius.circular(28),
+        gradient: const LinearGradient(
+          colors: [Color(0xFFE5D4FF), Color(0xFFF4EDFF), Color(0xFFF9F6FF)],
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+        ),
+        border: Border.all(color: const Color(0xFFD9C5FF)),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x1A8658C8),
+            blurRadius: 18,
+            offset: Offset(0, 7),
+          ),
+        ],
       ),
       child: Row(
         children: [
-          const Text('⭐', style: TextStyle(fontSize: 52)),
-          const SizedBox(width: AppSpacing.lg),
+          Container(
+            width: 82,
+            height: 82,
+            decoration: BoxDecoration(
+              color: const Color(0xFFF9F4FF),
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: const Icon(
+              Icons.card_giftcard_rounded,
+              size: 52,
+              color: Color(0xFF8654D1),
+            ),
+          ),
+          const SizedBox(width: 18),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   l.kidMyBalance,
-                  style: context.type.labelLarge?.copyWith(
-                    color: c.warning.foreground,
+                  style: context.type.titleSmall?.copyWith(
+                    color: const Color(0xFF62449B),
                   ),
                 ),
+                const SizedBox(height: 7),
                 Semantics(
                   label: l.kidPoints(balance),
                   excludeSemantics: true,
-                  child: Text('$balance', style: context.type.displaySmall),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.star_rounded,
+                        color: Color(0xFFFFC431),
+                        size: 34,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        '$balance',
+                        style: context.type.headlineLarge?.copyWith(
+                          color: const Color(0xFF36206E),
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -255,16 +325,22 @@ class _RewardCardState extends ConsumerState<_RewardCard> {
     final l = context.l10n;
     final r = widget.reward;
     return KidCard(
-      color: widget.highlight ? c.warning.background : null,
+      color: widget.highlight
+          ? const Color(0xFFEFE7FF)
+          : const Color(0xFFFEFCFF),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              IconTile(
-                icon: _icon,
-                size: 52,
-                fill: widget.highlight ? c.surface : null,
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE9DEFF),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Icon(_icon, color: const Color(0xFF7651BA), size: 28),
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
@@ -273,9 +349,9 @@ class _RewardCardState extends ConsumerState<_RewardCard> {
                   children: [
                     Text(r.title, style: context.type.titleSmall),
                     Text(
-                      '${r.pointsCost} ⭐',
+                      '${r.pointsCost} ✦',
                       style: context.type.labelLarge?.copyWith(
-                        color: c.warning.foreground,
+                        color: const Color(0xFF7451B3),
                       ),
                     ),
                   ],
@@ -286,7 +362,9 @@ class _RewardCardState extends ConsumerState<_RewardCard> {
           const SizedBox(height: AppSpacing.md),
           ProgressBar(
             value: r.progress,
-            color: r.affordable ? c.success.foreground : c.warning.foreground,
+            color: r.affordable
+                ? c.success.foreground
+                : const Color(0xFF7451B3),
             semanticsLabel: r.title,
           ),
           const SizedBox(height: AppSpacing.xs),
@@ -350,7 +428,11 @@ class _WishRow extends ConsumerWidget {
       child: KidCard(
         child: Row(
           children: [
-            const Text('💡', style: TextStyle(fontSize: 28)),
+            const Icon(
+              Icons.lightbulb_rounded,
+              size: 28,
+              color: Color(0xFF9065D2),
+            ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(
@@ -488,6 +570,7 @@ class KidPointsHistoryScreen extends ConsumerWidget {
     final c = context.mamily;
     final async = ref.watch(kidPointsProvider);
     return Scaffold(
+      backgroundColor: const Color(0xFFF8F5FF),
       appBar: AppBar(title: Text(l.kidPointsHistory)),
       body: AppContentFrame(
         child: async.when(

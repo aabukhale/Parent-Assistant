@@ -52,103 +52,109 @@ class KidFamilyScreen extends ConsumerWidget {
         ..invalidate(unreadCountProvider);
     }
 
-    return SafeArea(
-      bottom: false,
-      child: AppContentFrame(
-        maxWidth: 720,
-        child: RefreshIndicator(
-          onRefresh: refresh,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.lg,
-              AppSpacing.lg,
-              AppSpacing.xxxl,
-            ),
-            children: [
-              Semantics(
-                header: true,
-                child: Text(l.kidTabFamily, style: context.type.headlineSmall),
+    return ColoredBox(
+      color: const Color(0xFFF8F5FF),
+      child: SafeArea(
+        bottom: false,
+        child: AppContentFrame(
+          maxWidth: 720,
+          child: RefreshIndicator(
+            onRefresh: refresh,
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.lg,
+                AppSpacing.lg,
+                AppSpacing.xxxl,
               ),
-              if (sharing) ...[
-                const SizedBox(height: AppSpacing.sm),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: StatusPill(
-                    label: l.kidLocationOnBadge,
-                    tone: AppTone.info,
-                    icon: Icons.location_on_rounded,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(
+                    l.kidTabFamily,
+                    style: context.type.headlineSmall,
                   ),
                 ),
-              ],
-              KidSectionTitle(l.kidFamilyTalk),
-              _TalkButtons(),
-              if (journey == null || !journey.isLive) ...[
-                const SizedBox(height: AppSpacing.md),
-                _BigAction(
-                  icon: Icons.directions_walk_rounded,
-                  label: l.kidJourneyStart,
-                  tone: c.info,
-                  onTap: () => showStartJourneySheet(context, ref),
-                ),
-              ] else ...[
-                const SizedBox(height: AppSpacing.md),
-                JourneyBanner(journey: journey),
-              ],
-              KidSectionTitle(l.kidQuickTitle),
-              const QuickCheckins(),
-              KidSectionTitle(l.kidHowFeel),
-              _BigAction(
-                icon: Icons.emoji_emotions_rounded,
-                label: l.kidFeelShare,
-                tone: c.accent,
-                onTap: () => showMoodSheet(context),
-              ),
-              KidSectionTitle(l.kidMyThings),
-              _DestinationGrid(
-                items: [
-                  _Dest(
-                    Icons.mail_rounded,
-                    l.kidMessages,
-                    badge: newMessages,
-                    onTap: () => open(
-                      Scaffold(
-                        appBar: AppBar(title: Text(l.kidMessages)),
-                        body: const TogetherScreen(),
-                      ),
+                if (sharing) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: StatusPill(
+                      label: l.kidLocationOnBadge,
+                      tone: AppTone.info,
+                      icon: Icons.location_on_rounded,
                     ),
                   ),
-                  _Dest(
-                    Icons.handshake_rounded,
-                    l.kidAgreements,
-                    onTap: () => open(const KidAgreementsScreen()),
-                  ),
-                  _Dest(
-                    Icons.shield_rounded,
-                    l.kidLessons,
-                    onTap: () => open(const KidLessonsScreen()),
-                  ),
-                  _Dest(
-                    Icons.badge_rounded,
-                    l.kidSafetyCard,
-                    onTap: () => open(const KidSafetyCardScreen()),
-                  ),
-                  _Dest(
-                    Icons.inbox_rounded,
-                    l.kidMyRequests,
-                    onTap: () => open(const KidRequestsScreen()),
-                  ),
-                  _Dest(
-                    Icons.notifications_rounded,
-                    l.kidNotifications,
-                    badge: unread,
-                    onTap: () => open(const NotificationInboxScreen()),
-                  ),
                 ],
-              ),
-              KidSectionTitle(l.kidGrownUps),
-              const _GrownUps(),
-            ],
+                KidSectionTitle(l.kidFamilyTalk),
+                _TalkButtons(),
+                if (journey == null || !journey.isLive) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  _BigAction(
+                    icon: Icons.directions_walk_rounded,
+                    label: l.kidJourneyStart,
+                    tone: c.brand,
+                    onTap: () => showStartJourneySheet(context, ref),
+                  ),
+                ] else ...[
+                  const SizedBox(height: AppSpacing.md),
+                  JourneyBanner(journey: journey),
+                ],
+                KidSectionTitle(l.kidQuickTitle),
+                const QuickCheckins(),
+                KidSectionTitle(l.kidHowFeel),
+                _BigAction(
+                  icon: Icons.emoji_emotions_rounded,
+                  label: l.kidFeelShare,
+                  tone: c.brand,
+                  onTap: () => showMoodSheet(context),
+                ),
+                KidSectionTitle(l.kidMyThings),
+                _DestinationGrid(
+                  items: [
+                    _Dest(
+                      Icons.mail_rounded,
+                      l.kidMessages,
+                      badge: newMessages,
+                      onTap: () => open(
+                        Scaffold(
+                          appBar: AppBar(title: Text(l.kidMessages)),
+                          body: const TogetherScreen(),
+                        ),
+                      ),
+                    ),
+                    _Dest(
+                      Icons.handshake_rounded,
+                      l.kidAgreements,
+                      onTap: () => open(const KidAgreementsScreen()),
+                    ),
+                    _Dest(
+                      Icons.shield_rounded,
+                      l.kidLessons,
+                      onTap: () => open(const KidLessonsScreen()),
+                    ),
+                    _Dest(
+                      Icons.badge_rounded,
+                      l.kidSafetyCard,
+                      onTap: () => open(const KidSafetyCardScreen()),
+                    ),
+                    _Dest(
+                      Icons.inbox_rounded,
+                      l.kidMyRequests,
+                      onTap: () => open(const KidRequestsScreen()),
+                    ),
+                    _Dest(
+                      Icons.notifications_rounded,
+                      l.kidNotifications,
+                      badge: unread,
+                      onTap: () => open(const NotificationInboxScreen()),
+                    ),
+                  ],
+                ),
+                KidSectionTitle(l.kidGrownUps),
+                const _GrownUps(),
+              ],
+            ),
           ),
         ),
       ),
@@ -210,7 +216,7 @@ class _TalkButtons extends ConsumerWidget {
         _BigAction(
           icon: Icons.call_rounded,
           label: l.kidCallMyParent,
-          tone: c.success,
+          tone: c.brand,
           onTap: () async {
             final p = await choose(needPhone: true);
             if (p?.phone != null) await callNumber(p!.phone!);
@@ -262,7 +268,7 @@ class _BigAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => KidCard(
-    color: tone.background,
+    color: const Color(0xFFF1E9FF),
     onTap: onTap,
     semanticLabel: label,
     padding: EdgeInsets.all(compact ? AppSpacing.md : AppSpacing.lg),
@@ -317,6 +323,7 @@ class _DestinationGrid extends StatelessWidget {
             SizedBox(
               width: w,
               child: KidCard(
+                color: const Color(0xFFF5F0FF),
                 onTap: d.onTap,
                 semanticLabel: d.badge > 0 ? '${d.label}, ${d.badge}' : d.label,
                 padding: const EdgeInsets.all(AppSpacing.md),
@@ -325,7 +332,19 @@ class _DestinationGrid extends StatelessWidget {
                     Badge(
                       isLabelVisible: d.badge > 0,
                       label: Text('${d.badge}'),
-                      child: IconTile(icon: d.icon, size: 44),
+                      child: Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE6D8FF),
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                        child: Icon(
+                          d.icon,
+                          size: 24,
+                          color: const Color(0xFF7651BA),
+                        ),
+                      ),
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
@@ -366,7 +385,7 @@ class _GrownUps extends ConsumerWidget {
     ];
     final celebrate = ref.watch(celebrationsEnabledProvider);
     return KidCard(
-      color: c.surfaceMuted,
+      color: const Color(0xFFF1E9FF),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

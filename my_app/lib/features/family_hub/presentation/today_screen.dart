@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' hide TextDirection;
-
 import '../../../core/design_system.dart';
 import '../../../core/localization/l10n.dart';
 import '../../auth/application/auth_controller.dart';
@@ -25,11 +24,18 @@ import 'requests_inbox_screen.dart';
 
 /// Parent home: what needs attention now, how each child's day is going,
 /// what's planned, and the shortest path to the common actions.
-class TodayScreen extends ConsumerWidget {
+class TodayScreen extends ConsumerStatefulWidget {
   const TodayScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TodayScreen> createState() => _TodayScreenState();
+}
+
+class _TodayScreenState extends ConsumerState<TodayScreen> {
+  String? _selectedChildId;
+
+  @override
+  Widget build(BuildContext context) {
     final l = context.l10n;
     final c = context.mamily;
     final user = ref.watch(currentUserProvider);
@@ -45,7 +51,6 @@ class TodayScreen extends ConsumerWidget {
     final dateLine = DateFormat.yMMMMEEEEd(
       Localizations.localeOf(context).toLanguageTag(),
     ).format(DateTime.now());
-
     Future<void> refresh() async {
       ref
         ..invalidate(pulseProvider)
@@ -69,23 +74,66 @@ class TodayScreen extends ConsumerWidget {
               AppSpacing.xxxl,
             ),
             children: [
-              PageTitle(
-                title: greeting,
-                subtitle: dateLine,
-                trailing: IconButton(
-                  tooltip: l.notifInboxTitle,
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const NotificationInboxScreen(),
+              Container(
+                padding: const EdgeInsets.all(22),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: AlignmentDirectional.topStart,
+                    end: AlignmentDirectional.bottomEnd,
+                    colors: [Color(0xFF7357D6), Color(0xFFA18AF0)],
+                  ),
+                  borderRadius: BorderRadius.circular(28),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF7357D6).withValues(alpha: 0.20),
+                      blurRadius: 28,
+                      offset: const Offset(0, 12),
                     ),
-                  ),
-                  icon: Badge(
-                    isLabelVisible: unread > 0,
-                    label: Text('$unread'),
-                    child: const Icon(Icons.notifications_none_rounded),
-                  ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            greeting,
+                            style: context.type.titleLarge?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            dateLine,
+                            style: context.type.bodyMedium?.copyWith(
+                              color: Colors.white.withValues(alpha: 0.88),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: l.notifInboxTitle,
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const NotificationInboxScreen(),
+                        ),
+                      ),
+                      icon: Badge(
+                        isLabelVisible: unread > 0,
+                        label: Text('$unread'),
+                        child: const Icon(
+                          Icons.notifications_none_rounded,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
+              const SizedBox(height: AppSpacing.md),
               // Offline: say so up front, not only under the pulse cards.
               if (inbox.valueOrNull?.fromCache == true)
                 Padding(
@@ -131,28 +179,70 @@ class TodayScreen extends ConsumerWidget {
                       ),
                     );
                   }
+                  final children = fresh.value.children;
+                  final selected = children.firstWhere(
+                    (child) => child.childId == _selectedChildId,
+                    orElse: () => children.first,
+                  );
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      LayoutBuilder(
-                        builder: (context, box) {
-                          final columns = box.maxWidth >= 640 ? 2 : 1;
-                          final width = columns == 1
-                              ? box.maxWidth
-                              : (box.maxWidth - AppSpacing.md) / 2;
-                          return Wrap(
-                            spacing: AppSpacing.md,
-                            runSpacing: AppSpacing.md,
-                            children: [
-                              for (final child in fresh.value.children)
-                                SizedBox(
-                                  width: width,
-                                  child: _PulseCard(child: child),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            for (final child in children)
+                              Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                  end: 10,
                                 ),
-                            ],
-                          );
-                        },
+                                child: ChoiceChip(
+                                  label: Text(
+                                    child.name,
+                                    style: const TextStyle(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.w700,
+                                      color: Color(0xFF493777),
+                                    ),
+                                  ),
+                                  avatar: ChildAvatar(
+                                    name: child.name,
+                                    avatarKey: child.avatarKey,
+                                    colorHex: child.avatarColor,
+                                    seed: child.childId,
+                                    size: 36,
+                                  ),
+                                  selected: child.childId == selected.childId,
+                                  showCheckmark: false,
+                                  selectedColor: const Color(0xFFE9DFFF),
+                                  backgroundColor: Colors.white,
+                                  side: BorderSide(
+                                    width: 1.5,
+                                    color: child.childId == selected.childId
+                                        ? const Color(0xFF8965E8)
+                                        : const Color(0xFFE7E0F4),
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 18,
+                                    vertical: 14,
+                                  ),
+                                  materialTapTargetSize:
+                                      MaterialTapTargetSize.padded,
+                                  onSelected: (_) => setState(
+                                    () => _selectedChildId = child.childId,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
+                      const SizedBox(height: AppSpacing.md),
+                      _ScreenTimeHero(child: selected),
+                      const SizedBox(height: AppSpacing.md),
+                      _ChildOverviewTiles(child: selected),
                       const SizedBox(height: AppSpacing.sm),
                       FreshnessLine(
                         fetchedAt: fresh.fetchedAt,
@@ -285,9 +375,7 @@ class TodayScreen extends ConsumerWidget {
 
 class _NeedsYou extends StatelessWidget {
   const _NeedsYou({required this.inbox});
-
   final FamilyInbox inbox;
-
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -365,8 +453,130 @@ class _NeedsYou extends StatelessWidget {
   }
 }
 
-class _PulseCard extends StatelessWidget {
-  const _PulseCard({required this.child});
+class _ScreenTimeHero extends StatelessWidget {
+  const _ScreenTimeHero({required this.child});
+
+  final PulseChild child;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final st = child.screenTime;
+    final measured = st['state'] == 'measured';
+    final used = measured ? (st['used_minutes'] as num?)?.toInt() : null;
+    final limit = (st['limit_minutes'] as num?)?.toInt();
+    final hasProgress = used != null && used >= 0 && limit != null && limit > 0;
+    final progress = hasProgress
+        ? (used / limit).clamp(0.0, 1.0).toDouble()
+        : 0.0;
+    final screenLine = measured && used != null
+        ? limit == null
+              ? l.pulseScreenMeasuredNoLimit(used)
+              : l.pulseScreenMeasured(used, limit)
+        : l.pulseScreenNotReported;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: const Color(0xFFECE5FA)),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF7964C9).withValues(alpha: 0.10),
+            blurRadius: 28,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF2EDFF),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Icon(
+                  Icons.timer_outlined,
+                  color: Color(0xFF7357D6),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  child.name,
+                  style: context.type.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: child.name,
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ChildHubScreen(childId: child.childId),
+                  ),
+                ),
+                icon: const Icon(Icons.arrow_forward_ios_rounded, size: 18),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              ProgressRing(
+                value: progress,
+                size: 96,
+                stroke: 9,
+                color: const Color(0xFF8965E8),
+                semanticsLabel: screenLine,
+                center: Icon(
+                  measured ? Icons.timer_rounded : Icons.timer_off_outlined,
+                  size: 36,
+                  color: const Color(0xFF7357D6),
+                ),
+              ),
+              const SizedBox(width: 18),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      screenLine,
+                      style: context.type.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFF423466),
+                      ),
+                    ),
+                    if (hasProgress) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        '${(progress * 100).round()}%',
+                        style: context.type.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: const Color(0xFF7357D6),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Compact child overview; the screen-time hero above owns screen-time data.
+/// These tiles deliberately avoid repeating the child's large profile card.
+class _ChildOverviewTiles extends StatelessWidget {
+  const _ChildOverviewTiles({required this.child});
 
   final PulseChild child;
 
@@ -374,158 +584,170 @@ class _PulseCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final c = context.mamily;
-    final routine = child.routine;
-    final checkin = child.lastCheckin;
-    final st = child.screenTime;
+    final taskLine = child.tasksTotal == 0
+        ? l.pulseNoTasksToday
+        : l.pulseTasks(child.tasksDone, child.tasksTotal);
 
-    String? routineLine;
-    if (routine != null) {
-      final title = routine['title'] as String? ?? '';
-      routineLine = routine['state'] == 'in_progress'
-          ? l.pulseRoutineNow(title)
-          : routine['start_time'] != null
-          ? l.pulseRoutineNext(title, routine['start_time'] as String)
-          : l.pulseRoutineNextNoTime(title);
-    }
-
-    String screenLine;
-    switch (st['state']) {
-      case 'measured':
-        final used = (st['used_minutes'] as num?)?.toInt() ?? 0;
-        final limit = (st['limit_minutes'] as num?)?.toInt();
-        screenLine = limit == null
-            ? l.pulseScreenMeasuredNoLimit(used)
-            : l.pulseScreenMeasured(used, limit);
-      case 'not_reported':
-        screenLine = l.pulseScreenNotReported;
-      default:
-        screenLine = '';
-    }
-
-    return AppCard(
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => ChildHubScreen(childId: child.childId),
-        ),
+    void openChild() => Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ChildHubScreen(childId: child.childId),
       ),
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              ChildAvatar(
-                name: child.name,
-                avatarKey: child.avatarKey,
-                colorHex: child.avatarColor,
-                seed: child.childId,
-                size: 52,
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(child.name, style: context.type.titleMedium),
-                    Text(
-                      child.tasksTotal == 0
-                          ? l.pulseNoTasksToday
-                          : l.pulseTasks(child.tasksDone, child.tasksTotal),
-                      style: context.type.bodyMedium?.copyWith(color: c.ink2),
-                    ),
-                  ],
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final tileWidth = (constraints.maxWidth - 10) / 2;
+            return Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                SizedBox(
+                  width: tileWidth,
+                  child: _OverviewTile(
+                    icon: Icons.task_alt_rounded,
+                    title: taskLine,
+                    detail: child.tasksTotal > 0
+                        ? '${child.tasksDone}/${child.tasksTotal}'
+                        : null,
+                    onTap: openChild,
+                  ),
                 ),
-              ),
-              ProgressRing(
-                value: child.tasksTotal == 0
-                    ? 0
-                    : child.tasksDone / child.tasksTotal,
-                size: 48,
-                stroke: 6,
-                color: c.success.foreground,
-                semanticsLabel: child.name,
-                center: Text(
-                  '⭐${child.pointsBalance}',
-                  style: context.type.labelSmall,
+                SizedBox(
+                  width: tileWidth,
+                  child: _OverviewTile(
+                    icon: Icons.stars_rounded,
+                    title: '⭐ ${child.pointsBalance}',
+                    detail: child.name,
+                    onTap: openChild,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            );
+          },
+        ),
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFFECE5FA)),
           ),
-          const SizedBox(height: AppSpacing.md),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (child.pendingApprovals > 0)
+              FreshnessBadge(
+                state: child.deviceState,
+                lastContactAt: child.lastContactAt,
+              ),
+              if (child.pendingApprovals > 0) ...[
+                const SizedBox(height: 8),
                 StatusPill(
                   label: l.pulseToReview(child.pendingApprovals),
                   tone: AppTone.brand,
                   icon: Icons.how_to_reg_rounded,
                 ),
-              FreshnessBadge(
-                state: child.deviceState,
-                lastContactAt: child.lastContactAt,
+              ],
+              if (child.routine != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  _routineText(context, child.routine!),
+                  style: context.type.bodySmall?.copyWith(color: c.ink2),
+                ),
+              ],
+              const SizedBox(height: 8),
+              Text(
+                child.lastCheckin == null
+                    ? l.pulseNoCheckin
+                    : l.pulseCheckin(
+                        moodLabel(l, child.lastCheckin!['mood'] as String),
+                        child.lastCheckin!['created_at'] == null
+                            ? ''
+                            : relativeTime(
+                                context,
+                                DateTime.parse(
+                                  child.lastCheckin!['created_at'] as String,
+                                ).toLocal(),
+                              ),
+                      ),
+                style: context.type.bodySmall?.copyWith(color: c.ink2),
               ),
             ],
           ),
-          if (routineLine != null) ...[
-            const SizedBox(height: AppSpacing.sm),
-            _Line(icon: Icons.wb_sunny_outlined, text: routineLine),
-          ],
-          const SizedBox(height: AppSpacing.xs),
-          _Line(
-            icon: Icons.chat_bubble_outline_rounded,
-            text: checkin == null
-                ? l.pulseNoCheckin
-                : l.pulseCheckin(
-                    moodLabel(l, checkin['mood'] as String),
-                    checkin['created_at'] == null
-                        ? ''
-                        : relativeTime(
-                            context,
-                            DateTime.parse(
-                              checkin['created_at'] as String,
-                            ).toLocal(),
-                          ),
-                  ),
-          ),
-          if (screenLine.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.xs),
-            _Line(icon: Icons.timer_outlined, text: screenLine),
-          ],
-        ],
-      ),
+        ),
+      ],
     );
+  }
+
+  String _routineText(BuildContext context, Map<String, dynamic> routine) {
+    final l = context.l10n;
+    final title = routine['title'] as String? ?? '';
+    if (routine['state'] == 'in_progress') return l.pulseRoutineNow(title);
+    final time = routine['start_time'];
+    return time is String
+        ? l.pulseRoutineNext(title, time)
+        : l.pulseRoutineNextNoTime(title);
   }
 }
 
-class _Line extends StatelessWidget {
-  const _Line({required this.icon, required this.text});
+class _OverviewTile extends StatelessWidget {
+  const _OverviewTile({
+    required this.icon,
+    required this.title,
+    required this.onTap,
+    this.detail,
+  });
 
   final IconData icon;
-  final String text;
+  final String title;
+  final String? detail;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Icon(icon, size: AppSizes.iconSm, color: context.mamily.ink2),
-      const SizedBox(width: AppSpacing.sm),
-      Expanded(
-        child: Text(
-          text,
-          style: context.type.bodySmall?.copyWith(color: context.mamily.ink2),
+  Widget build(BuildContext context) => Material(
+    color: Colors.white,
+    borderRadius: BorderRadius.circular(18),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(18),
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 104),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          border: Border.all(color: const Color(0xFFECE5FA)),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: const Color(0xFF7357D6), size: 22),
+            const SizedBox(height: 8),
+            Text(
+              title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: context.type.titleSmall,
+            ),
+            if (detail != null)
+              Text(
+                detail!,
+                style: context.type.bodySmall?.copyWith(
+                  color: context.mamily.ink2,
+                ),
+              ),
+          ],
         ),
       ),
-    ],
+    ),
   );
 }
 
 class _TodayPlan extends ConsumerWidget {
   const _TodayPlan({required this.date});
-
   final String date;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
@@ -552,7 +774,6 @@ class _TodayPlan extends ConsumerWidget {
 
 class _ActiveChallenges extends ConsumerWidget {
   const _ActiveChallenges();
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
@@ -633,15 +854,17 @@ class _QuickAction extends StatelessWidget {
     required this.label,
     required this.onTap,
   });
-
   final IconData icon;
   final String label;
   final VoidCallback onTap;
-
   @override
   Widget build(BuildContext context) => ActionChip(
-    avatar: Icon(icon, size: 20, color: context.mamily.accent.foreground),
+    avatar: Icon(icon, size: 20, color: const Color(0xFF7357D6)),
     label: Text(label),
+    backgroundColor: Colors.white,
+    side: const BorderSide(color: Color(0xFFE5DCFF)),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
     onPressed: onTap,
   );
 }

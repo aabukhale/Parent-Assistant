@@ -17,6 +17,9 @@ import '../../safety/application/location_reporter.dart';
 import '../../safety/presentation/kid_help_screen.dart';
 import '../../safety/presentation/kid_safety_widgets.dart';
 import 'kid_family_screen.dart';
+import 'kid_discover_screen.dart';
+import 'kid_profile_details_screen.dart';
+import 'kid_screen_time_details_screen.dart';
 import 'kid_requests_screen.dart';
 import 'kid_rewards_screen.dart';
 import 'my_day_screen.dart';
@@ -59,16 +62,16 @@ class _KidShellState extends ConsumerState<KidShell> {
       }
     };
     WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (!mounted) return;
+      if (!mounted) return;
 
-    DeepLinks.consumePending(ref);
+      DeepLinks.consumePending(ref);
 
-    // Register the child's FCM token after login.
-    ref.read(pushServiceProvider).registerCurrentSession();
+      // Register the child's FCM token after login.
+      ref.read(pushServiceProvider).registerCurrentSession();
 
-    _backgroundWork();
-    ref.read(deviceRulesSyncProvider).startPeriodic();
-  });
+      _backgroundWork();
+      ref.read(deviceRulesSyncProvider).startPeriodic();
+    });
   }
 
   /// Rules sync, location (only if shared) and the one-time explanation
@@ -183,7 +186,20 @@ class _KidShellState extends ConsumerState<KidShell> {
           children: [
             MyDayScreen(
               onOpenRewards: () => go(1),
+              onOpenDiscover: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const KidDiscoverScreen()),
+              ),
               onOpenTogether: () => go(2),
+              onOpenScreenTime: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const KidScreenTimeDetailsScreen(),
+                ),
+              ),
+              onOpenProfile: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const KidProfileDetailsScreen(),
+                ),
+              ),
             ),
             const KidRewardsScreen(),
             const KidFamilyScreen(),
@@ -193,36 +209,68 @@ class _KidShellState extends ConsumerState<KidShell> {
         // Every destination has an icon *and* a word.
         bottomNavigationBar: MediaQuery.withClampedTextScaling(
           maxScaleFactor: 1.3,
-          child: NavigationBar(
-            selectedIndex: index.clamp(0, 2),
-            onDestinationSelected: go,
-            height: 76,
-            labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-            destinations: [
-              NavigationDestination(
-                icon: const Icon(Icons.wb_sunny_outlined, size: 28),
-                selectedIcon: const Icon(Icons.wb_sunny_rounded, size: 28),
-                label: l.kidTabToday,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.card_giftcard_outlined, size: 28),
-                selectedIcon: const Icon(Icons.card_giftcard_rounded, size: 28),
-                label: l.kidTabRewards,
-              ),
-              NavigationDestination(
-                icon: Badge(
-                  isLabelVisible: unread > 0,
-                  label: Text('$unread'),
-                  child: const Icon(Icons.diversity_3_outlined, size: 28),
+          child: NavigationBarTheme(
+            data: NavigationBarThemeData(
+              backgroundColor: const Color(0xFFFFFFFF),
+              indicatorColor: const Color(0xFFFCE6F1),
+              iconTheme: WidgetStateProperty.resolveWith<IconThemeData>((
+                states,
+              ) {
+                return IconThemeData(
+                  color: states.contains(WidgetState.selected)
+                      ? const Color(0xFFB02E70)
+                      : const Color(0xFF625779),
+                  size: 26,
+                );
+              }),
+              labelTextStyle: WidgetStateProperty.resolveWith<TextStyle>((
+                states,
+              ) {
+                return TextStyle(
+                  color: states.contains(WidgetState.selected)
+                      ? const Color(0xFF9E2866)
+                      : const Color(0xFF625779),
+                  fontSize: 12,
+                  fontWeight: states.contains(WidgetState.selected)
+                      ? FontWeight.w700
+                      : FontWeight.w500,
+                );
+              }),
+            ),
+            child: NavigationBar(
+              selectedIndex: index.clamp(0, 2),
+              onDestinationSelected: go,
+              height: 76,
+              labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+              destinations: [
+                NavigationDestination(
+                  icon: const Icon(Icons.wb_sunny_outlined, size: 28),
+                  selectedIcon: const Icon(Icons.wb_sunny_rounded, size: 28),
+                  label: l.kidTabToday,
                 ),
-                selectedIcon: Badge(
-                  isLabelVisible: unread > 0,
-                  label: Text('$unread'),
-                  child: const Icon(Icons.diversity_3_rounded, size: 28),
+                NavigationDestination(
+                  icon: const Icon(Icons.card_giftcard_outlined, size: 28),
+                  selectedIcon: const Icon(
+                    Icons.card_giftcard_rounded,
+                    size: 28,
+                  ),
+                  label: l.kidTabRewards,
                 ),
-                label: l.kidTabFamily,
-              ),
-            ],
+                NavigationDestination(
+                  icon: Badge(
+                    isLabelVisible: unread > 0,
+                    label: Text('$unread'),
+                    child: const Icon(Icons.diversity_3_outlined, size: 28),
+                  ),
+                  selectedIcon: Badge(
+                    isLabelVisible: unread > 0,
+                    label: Text('$unread'),
+                    child: const Icon(Icons.diversity_3_rounded, size: 28),
+                  ),
+                  label: l.kidTabFamily,
+                ),
+              ],
+            ),
           ),
         ),
       ),

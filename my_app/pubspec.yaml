@@ -92,6 +92,7 @@ flutter:
   assets:
     # SIL Open Font License for the bundled Rubik font (must ship with it).
     - assets/fonts/OFL.txt
+    - assets/images/
 
   # Rubik: one family covering Latin, Arabic and Hebrew. A single variable font;
   # the weight axis is driven by FontVariation in AppTypography.

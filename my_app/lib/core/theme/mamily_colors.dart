@@ -240,38 +240,65 @@ class MamilyColors extends ThemeExtension<MamilyColors> {
     ),
   );
 
+  /// Soft lavender palette for the parent experience.
+  /// Child and legacy themes remain unchanged.
+  static final MamilyColors parent = light.copyWith(
+    background: const Color(0xFFF8F6FF),
+    surfaceMuted: const Color(0xFFF1EDFC),
+    surfaceStrong: const Color(0xFFE5DDF8),
+    border: const Color(0xFFE8E1F5),
+    borderStrong: const Color(0xFF796C91),
+    ink: const Color(0xFF29243D),
+    ink2: const Color(0xFF514A66),
+    ink3: const Color(0xFF625A78),
+    action: const Color(0xFF6845C2),
+    actionPressed: const Color(0xFF50339D),
+    actionText: const Color(0xFF6845C2),
+    focus: const Color(0xFF6845C2),
+    brand: const ToneColors(
+      foreground: Color(0xFF6845C2),
+      background: Color(0xFFEDE7FF),
+      border: Color(0xFFD7C9F5),
+    ),
+    accent: const ToneColors(
+      foreground: Color(0xFF8B315F),
+      background: Color(0xFFFFEAF3),
+      border: Color(0xFFF3C9DE),
+    ),
+  );
+
   /// Prepared dark tokens. Not wired into the app yet — see [light].
   /// The child experience: sunnier surfaces, same accessible ink and tones.
   static const kid = MamilyColors(
     brightness: Brightness.light,
-    background: Color(0xFFFFF7E9),
+    background: Color(0xFFF8F5FF),
     surface: Color(0xFFFFFFFF),
-    surfaceMuted: Color(0xFFFFF0D4),
-    surfaceStrong: Color(0xFFFCE3B8),
-    border: Color(0xFFF6E2BF),
-    borderStrong: Color(0xFF7A6C55),
-    ink: MamilyPalette.navy800,
-    ink2: Color(0xFF4F5872),
-    ink3: Color(0xFF575F79),
-    action: Color(0xFFD43A26),
+    surfaceMuted: Color(0xFFF1EBFF),
+    surfaceStrong: Color(0xFFE7DDFF),
+    border: Color(0xFFE4D9F8),
+    borderStrong: Color(0xFF8464C1),
+    ink: Color(0xFF30205F),
+    ink2: Color(0xFF61557E),
+    ink3: Color(0xFF776B93),
+    action: Color(0xFF7651BA),
     onAction: Color(0xFFFFFFFF),
-    actionPressed: Color(0xFFB3311F),
-    actionText: Color(0xFFB3311F),
-    focus: Color(0xFF0F766E),
+    actionPressed: Color(0xFF5B389F),
+    actionText: Color(0xFF6541A7),
+    focus: Color(0xFF7651BA),
     neutral: ToneColors(
-      foreground: Color(0xFF4F5872),
-      background: Color(0xFFFFF0D4),
-      border: Color(0xFFF6E2BF),
+      foreground: Color(0xFF655782),
+      background: Color(0xFFF2EDFC),
+      border: Color(0xFFE4D9F8),
     ),
     brand: ToneColors(
-      foreground: Color(0xFFB3311F),
-      background: Color(0xFFFFF1EE),
-      border: Color(0xFFF7CFC7),
+      foreground: Color(0xFF6843AD),
+      background: Color(0xFFECE3FF),
+      border: Color(0xFFD8C6FA),
     ),
     accent: ToneColors(
-      foreground: Color(0xFF0F766E),
-      background: Color(0xFFE6F7F5),
-      border: Color(0xFFB7E4DF),
+      foreground: Color(0xFF6541A7),
+      background: Color(0xFFF0E9FF),
+      border: Color(0xFFDCCBFF),
     ),
     success: ToneColors(
       foreground: Color(0xFF166534),
@@ -279,9 +306,9 @@ class MamilyColors extends ThemeExtension<MamilyColors> {
       border: Color(0xFFBFE3CE),
     ),
     warning: ToneColors(
-      foreground: Color(0xFF8A5300),
-      background: Color(0xFFFFF4DC),
-      border: Color(0xFFF1D9A0),
+      foreground: Color(0xFF6E49AC),
+      background: Color(0xFFF1EAFE),
+      border: Color(0xFFDFD0F9),
     ),
     danger: ToneColors(
       foreground: Color(0xFFB42318),

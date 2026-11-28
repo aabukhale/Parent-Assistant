@@ -23,6 +23,12 @@ class AppTheme {
     rubikEverywhere: true,
   );
 
+  /// Parent experience: modern flat lavender design.
+  static final ThemeData parent = _build(
+    MamilyColors.parent,
+    rubikEverywhere: true,
+  );
+
   /// The child experience: same system, sunnier surfaces, rounder shapes and
   /// larger touch targets.
   static final ThemeData kid = _build(
