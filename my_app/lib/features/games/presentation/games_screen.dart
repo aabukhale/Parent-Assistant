@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/errors/api_exception.dart';
 import '../../../core/localization/l10n.dart';
 import '../../../core/design_system.dart';
+import '../../play/presentation/parent_play_screen.dart';
 import '../application/games_controller.dart';
 import '../data/models/game.dart';
 import 'game_details_screen.dart';
@@ -49,6 +50,18 @@ class GamesScreen extends ConsumerWidget {
                       AppSpacing.xxxl,
                     ),
                     children: [
+                      AppListTile(
+                        leading: const Icon(Icons.sports_esports_rounded),
+                        title: l.playWithYourChild,
+                        subtitle: l.playWithYourChildBody,
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const ParentPlayScreen(),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
                       NoticeBanner(
                         tone: AppTone.info,
                         message: l.gamesPreviewNote,

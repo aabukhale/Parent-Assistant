@@ -8,6 +8,13 @@ import '../../auth/application/auth_controller.dart';
 import '../../notifications/application/notifications_controller.dart';
 import '../../notifications/presentation/inbox_screen.dart';
 import '../../notifications/push/push_service.dart';
+import '../../learn/application/learn_providers.dart';
+import '../../learn/presentation/kid_course_screen.dart';
+import '../../learn/presentation/kid_learn_screen.dart';
+import '../../play/application/play_providers.dart';
+import '../../play/presentation/kid_games_screen.dart';
+import '../../play/presentation/match/match_screen.dart';
+import '../application/child_pulse.dart';
 import '../application/kid_providers.dart';
 import '../data/kid_models.dart';
 import '../data/kid_repository.dart';
@@ -38,13 +45,17 @@ class KidShell extends ConsumerStatefulWidget {
 
 class _KidShellState extends ConsumerState<KidShell> {
   late final AppLifecycleListener _lifecycle;
+  late final ChildPulse _pulse;
 
   @override
   void initState() {
     super.initState();
     DeepLinks.kidOpener = _openKidRoute;
+    _pulse = ref.read(childPulseProvider);
     _lifecycle = AppLifecycleListener(
+      onPause: () => _pulse.stop(),
       onResume: () {
+        _pulse.start();
         // Picks up a language (or name/avatar) a parent changed while the
         // phone could not be reached by push.
         _refreshProfile();
@@ -62,6 +73,10 @@ class _KidShellState extends ConsumerState<KidShell> {
           ref.read(kidRemoteProvider.notifier).refresh();
         case 'sync_profile':
           _refreshProfile();
+        case 'game_match':
+          ref.read(matchSignalProvider.notifier).state++;
+        case 'sync_courses':
+          ref.read(courseSignalProvider.notifier).state++;
       }
     };
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -71,6 +86,7 @@ class _KidShellState extends ConsumerState<KidShell> {
       _enablePush();
       _backgroundWork();
       ref.read(deviceRulesSyncProvider).startPeriodic();
+      _pulse.start();
     });
   }
 
@@ -124,6 +140,7 @@ class _KidShellState extends ConsumerState<KidShell> {
   @override
   void dispose() {
     _lifecycle.dispose();
+    _pulse.stop();
     if (DeepLinks.kidOpener == _openKidRoute) DeepLinks.kidOpener = null;
     super.dispose();
   }
@@ -138,12 +155,29 @@ class _KidShellState extends ConsumerState<KidShell> {
     switch (s[1]) {
       case 'my-day' || 'today':
         tab.state = 0;
-      case 'rewards':
+      case 'games' when s.length >= 3:
         tab.state = 1;
+        await nav.push(
+          MaterialPageRoute<void>(builder: (_) => MatchScreen(matchId: s[2])),
+        );
+      case 'games':
+        tab.state = 1;
+      case 'learn' when s.length >= 3:
+        tab.state = 2;
+        await nav.push(
+          MaterialPageRoute<void>(
+            builder: (ctx) =>
+                KidCourseScreen(courseId: s[2], title: ctx.l10n.kidTabLearn),
+          ),
+        );
+      case 'learn':
+        tab.state = 2;
+      case 'rewards':
+        tab.state = 3;
       case 'family':
-        tab.state = 2;
+        tab.state = 4;
       case 'challenges' || 'messages':
-        tab.state = 2;
+        tab.state = 4;
         await nav.push(
           MaterialPageRoute<void>(
             builder: (ctx) => Scaffold(
@@ -153,7 +187,7 @@ class _KidShellState extends ConsumerState<KidShell> {
           ),
         );
       case 'requests':
-        tab.state = 2;
+        tab.state = 4;
         await nav.push(
           MaterialPageRoute<void>(builder: (_) => const KidRequestsScreen()),
         );
@@ -197,18 +231,22 @@ class _KidShellState extends ConsumerState<KidShell> {
     final l = context.l10n;
     final index = ref.watch(kidTabProvider);
     final unread = ref.watch(unreadCountProvider).valueOrNull ?? 0;
+    final openMatches =
+        ref.watch(childPulseStateProvider)?.matchesNeedingMe ?? 0;
     void go(int i) => ref.read(kidTabProvider.notifier).state = i;
 
     return Theme(
       data: AppTheme.kid,
       child: Scaffold(
         body: IndexedStack(
-          index: index.clamp(0, 2),
+          index: index.clamp(0, 4),
           children: [
             MyDayScreen(
-              onOpenRewards: () => go(1),
-              onOpenTogether: () => go(2),
+              onOpenRewards: () => go(3),
+              onOpenTogether: () => go(4),
             ),
+            const KidGamesScreen(),
+            const KidLearnScreen(),
             const KidRewardsScreen(),
             const KidFamilyScreen(),
           ],
@@ -218,7 +256,7 @@ class _KidShellState extends ConsumerState<KidShell> {
         bottomNavigationBar: MediaQuery.withClampedTextScaling(
           maxScaleFactor: 1.3,
           child: NavigationBar(
-            selectedIndex: index.clamp(0, 2),
+            selectedIndex: index.clamp(0, 4),
             onDestinationSelected: go,
             height: 76,
             labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
@@ -227,6 +265,23 @@ class _KidShellState extends ConsumerState<KidShell> {
                 icon: const Icon(Icons.wb_sunny_outlined, size: 28),
                 selectedIcon: const Icon(Icons.wb_sunny_rounded, size: 28),
                 label: l.kidTabToday,
+              ),
+              NavigationDestination(
+                icon: Badge(
+                  isLabelVisible: openMatches > 0,
+                  label: Text('$openMatches'),
+                  child: const Icon(Icons.sports_esports_outlined, size: 28),
+                ),
+                selectedIcon: const Icon(
+                  Icons.sports_esports_rounded,
+                  size: 28,
+                ),
+                label: l.kidTabGames,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.school_outlined, size: 28),
+                selectedIcon: const Icon(Icons.school_rounded, size: 28),
+                label: l.kidTabLearn,
               ),
               NavigationDestination(
                 icon: const Icon(Icons.card_giftcard_outlined, size: 28),

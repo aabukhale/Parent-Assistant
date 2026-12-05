@@ -10,6 +10,7 @@ import '../family_hub/presentation/hub_widgets.dart';
 import '../family_hub/presentation/planner_screen.dart';
 import '../family_hub/presentation/recap_screen.dart';
 import '../games/presentation/games_screen.dart';
+import '../learn/presentation/parent_courses_screen.dart';
 import '../library/presentation/library_screen.dart';
 
 /// Ideas, plans and things to do together.
@@ -70,6 +71,13 @@ class DiscoverScreen extends StatelessWidget {
         title: l.discoverGames,
         subtitle: l.discoverGamesBody,
         onTap: () => open(const GamesScreen()),
+      ),
+      NavTile(
+        icon: Icons.school_rounded,
+        tone: AppTone.info,
+        title: l.learnCoursesTitle,
+        subtitle: l.learnCoursesNavBody,
+        onTap: () => open(const ParentCoursesScreen()),
       ),
       NavTile(
         icon: Icons.support_agent_rounded,

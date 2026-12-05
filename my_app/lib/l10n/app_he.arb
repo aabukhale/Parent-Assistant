@@ -928,7 +928,7 @@
   "devicesFieldName": "שם המכשיר",
   "gamesTitle": "משחקים",
   "gamesEmpty": "אין עדיין משחקים זמינים",
-  "gamesPreviewNote": "תצוגה מקדימה להורים של קטלוג המשחקים. עדיין לא ניתן לשחק במשחקים בתוך האפליקציה — אין מנוע משחק.",
+  "gamesPreviewNote": "תצוגה מקדימה להורים של קטלוג המשחקים. הילדים משחקים במשחקי היחיד בלשונית המשחקים; במשחקים המשותפים משחקים איתך, כל אחד בטלפון שלו.",
   "gameTypeMemory": "זיכרון",
   "gameTypePuzzle": "פאזל",
   "gameTypeQuiz": "חידון",
@@ -3030,6 +3030,356 @@
   "@childLanguageSaved": {
     "placeholders": {
       "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kidTabGames": "משחקים",
+  "kidTabLearn": "למידה",
+  "playSolo": "לשחק לבד",
+  "playTogether": "משחקים ביחד",
+  "playNoGames": "אין עדיין משחקים.",
+  "playHowToPlay": "איך משחקים",
+  "playChooseLevel": "בחר/י רמה",
+  "playLevelEasy": "קל",
+  "playLevelMedium": "בינוני",
+  "playLevelHard": "קשה",
+  "playStart": "התחל/י",
+  "playAgain": "לשחק שוב",
+  "playChangeLevel": "לשנות רמה",
+  "playBackToGames": "חזרה למשחקים",
+  "playBestScore": "השיא שלך: {score}",
+  "@playBestScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "playYourScore": "צברת {score}!",
+  "@playYourScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "playNotSaved": "שיחקת בלי חיבור, אז התוצאה לא נשמרה.",
+  "playUnknownGame": "המשחק הזה דורש עדכון של האפליקציה.",
+  "playRoundOf": "סיבוב {n} מתוך {total}",
+  "@playRoundOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "playMovesPairs": "מהלכים: {moves} · זוגות: {found}/{total}",
+  "@playMovesPairs": {
+    "placeholders": {
+      "moves": {
+        "type": "int"
+      },
+      "found": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "playCardFaceDown": "קלף {n}, הפוך",
+  "@playCardFaceDown": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "playCardFaceUp": "קלף {n}, גלוי",
+  "@playCardFaceUp": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "playWhatComesNext": "מה בא אחר כך?",
+  "playShapeCircle": "עיגול",
+  "playShapeSquare": "ריבוע",
+  "playShapeTriangle": "משולש",
+  "playShapeStar": "כוכב",
+  "playSteps": "צעדים: {n}",
+  "@playSteps": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "playUp": "למעלה",
+  "playDown": "למטה",
+  "playLeft": "שמאלה",
+  "playRight": "ימינה",
+  "playMazeSemantics": "מבוך. השתמש/י בכפתורי החצים כדי להזיז את החיפושית אל הפרח.",
+  "playFindPicture": "מצא/י את התמונה של",
+  "playTapInOrder": "הקש/י על הצעדים לפי הסדר",
+  "playTakeBack": "להחזיר",
+  "playNotQuite": "כמעט — הקש/י על צעד כדי להחזיר אותו ונסה/י שוב.",
+  "playCheckOrder": "לבדוק את הסדר",
+  "playSecondsLeft": "נשארו {n} שניות",
+  "@playSecondsLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "playInviteSomeone": "להזמין מישהו לשחק",
+  "playNoMatches": "אין משחקים פתוחים. הזמן/י מישהו מהמשפחה!",
+  "playRecent": "משחקים אחרונים",
+  "playWith": "עם {name}",
+  "@playWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playPillInvite": "הזמנה",
+  "playPillWaiting": "ממתין",
+  "playPillYourTurn": "התור שלך",
+  "playPillTheirTurn": "התור שלהם",
+  "playPillWon": "ניצחת",
+  "playPillLost": "הסתיים",
+  "playPillEnded": "בוטל",
+  "playPickGame": "משחק",
+  "playPickPlayer": "לשחק עם",
+  "playNoPlayers": "עדיין אין במשפחה מישהו אחר שיכול לשחק.",
+  "playPlayersError": "לא הצלחנו לטעון את המשפחה. נסה/י שוב.",
+  "playSendInvite": "לשלוח הזמנה",
+  "playInvitedYou": "{name} הזמין/ה אותך לשחק",
+  "@playInvitedYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playWaitingToAccept": "מחכים ש{name} יאשר/תאשר…",
+  "@playWaitingToAccept": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playYourTurn": "התור שלך!",
+  "playTheirTurn": "התור של {name}…",
+  "@playTheirTurn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playDraw": "תיקו!",
+  "playYouWon": "ניצחת!",
+  "playTheyWon": "{name} ניצח/ה הפעם.",
+  "@playTheyWon": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playOtherLeft": "{name} עזב/ה את המשחק — ניצחת.",
+  "@playOtherLeft": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playDeclined": "ההזמנה נדחתה.",
+  "playCancelled": "המשחק בוטל.",
+  "playAccept": "בוא/י נשחק",
+  "playNotNow": "לא עכשיו",
+  "playCancelInvite": "לבטל את ההזמנה",
+  "playLeave": "לעזוב את המשחק",
+  "playLeaveTitle": "לעזוב את המשחק?",
+  "playLeaveBody": "השחקן השני ינצח אם תעזוב/י.",
+  "playRematch": "משחק חוזר",
+  "playYou": "את/ה",
+  "playInvited": "הוזמן",
+  "playSquareEmpty": "משבצת {n}, ריקה",
+  "@playSquareEmpty": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "playSquareTaken": "משבצת {n}, {name}",
+  "@playSquareTaken": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playLineOpen": "קו {n}, פנוי",
+  "@playLineOpen": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "playLineDrawn": "קו {n}, משורטט",
+  "@playLineDrawn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "playWithYourChild": "לשחק עם הילד/ה",
+  "playWithYourChildBody": "משחקי תורות לשניים — כל אחד משחק בטלפון שלו.",
+  "learnMyCourses": "הקורסים שלי",
+  "learnAskParent": "לבקש מהורה לפתוח",
+  "learnNoCourses": "אין עדיין קורסים.",
+  "learnLockedShort": "נעול — הורה יכול לפתוח",
+  "learnLockedTitle": "הקורס הזה נעול",
+  "learnLockedBody": "בקש/י מהורה לפתוח לך את הקורס. אפשר לנסות עכשיו את השיעור החינמי.",
+  "learnLessonsDone": "{done} מתוך {total} שיעורים הושלמו",
+  "@learnLessonsDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "learnContinue": "להמשיך",
+  "learnStart": "להתחיל",
+  "learnLessonN": "{n}. {title}",
+  "@learnLessonN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "learnFreePreview": "תצוגה חינמית",
+  "learnMinutes": "{n} דק׳",
+  "@learnMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "learnLesson": "שיעור",
+  "learnEmptyLesson": "לשיעור הזה עדיין אין תוכן.",
+  "learnLessonDone": "השיעור הושלם!",
+  "learnNextLesson": "לשיעור הבא",
+  "learnBackToCourse": "חזרה לקורס",
+  "learnStepOf": "שלב {n} מתוך {total}",
+  "@learnStepOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "learnRight": "נכון!",
+  "learnTryAgain": "כמעט — נסה/י תשובה אחרת.",
+  "learnNext": "הבא",
+  "learnFinish": "סיום",
+  "learnCoursesTitle": "קורסים",
+  "learnCoursesNavBody": "קורסים קצרים שהילדים פותחים בלשונית הלמידה",
+  "learnCoursesIntro": "פותחים קורס לילד/ה אחד/ת בכל פעם. הקורס מופיע בלשונית הלמידה ברגע שהחנות מאשרת את התשלום.",
+  "learnFree": "חינם לכולם",
+  "learnUnlockedFor": "פתוח ל-{n} מתוך {total}",
+  "@learnUnlockedFor": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "learnCourseMeta": "{lessons} שיעורים · כ-{minutes} דק׳",
+  "@learnCourseMeta": {
+    "placeholders": {
+      "lessons": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "learnWhoHasIt": "למי יש את הקורס",
+  "learnUnlocked": "פתוח",
+  "learnBuyFor": "לפתוח עבור",
+  "learnBuy": "לפתוח",
+  "learnBuyForChild": "לפתוח עבור {name} · {price}",
+  "@learnBuyForChild": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "learnStorePrice": "מחיר: {price} (מהחנות)",
+  "@learnStorePrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "learnNotOnSale": "הקורס הזה עדיין לא נמכר בחנות הזו.",
+  "learnStoreUnavailable": "החנות לא החזירה מחיר לקורס, ולכן אי אפשר לקנות אותו כרגע.",
+  "learnPurchaseNote": "התשלום דרך חשבון App Store / Google Play שלך. הגישה ניתנת רק אחרי שהחנות מאשרת את התשלום, ורק לילד/ה שבחרת.",
+  "learnLessons": "שיעורים",
+  "learnFlowInStore": "להשלים את התשלום בחנות…",
+  "learnFlowVerifying": "מאמתים את התשלום מול החנות…",
+  "learnFlowPending": "התשלום ממתין לאישור. הקורס ייפתח כשהתשלום יעבור.",
+  "learnFlowDone": "נפתח עבור {name}.",
+  "@learnFlowDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "learnFlowCancelled": "הרכישה בוטלה. לא חויבת.",
+  "learnFlowFailed": "לא הצלחנו לאשר את הרכישה: {reason}",
+  "@learnFlowFailed": {
+    "placeholders": {
+      "reason": {
         "type": "String"
       }
     }
