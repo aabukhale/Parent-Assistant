@@ -19,6 +19,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:my_app/core/storage/secure_token_storage.dart';
+import 'package:my_app/features/play/presentation/solo/word_match.dart';
 
 import 'support/backend.dart';
 import 'support/ui.dart';
@@ -240,4 +241,40 @@ void main() {
       expect(dev['state'], isNot('active'));
     },
   );
+
+  testWidgets('solo: play a whole Word Pairs round, score is saved for the child', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await launchAsChild(tester, parent, omar);
+    await openTab(tester, l.kidTabGames);
+    final card = await scrollTo(tester, 'Word Pairs');
+    await tester.tap(card);
+    await pumpUntil(tester, find.text(l.playStart));
+    await tester.tap(find.text(l.playStart));
+    for (var round = 0; round < WordMatchGame.rounds; round++) {
+      await pumpUntil(
+        tester,
+        find.text(l.playRoundOf(round + 1, WordMatchGame.rounds)),
+      );
+      // The big word on screen is the target; its picture carries the same label.
+      final target = WordMatchGame.words
+          .map((w) => w.$2)
+          .firstWhere((w) => find.text(w).evaluate().isNotEmpty);
+      await tester.tap(find.bySemanticsLabel(target).last);
+      await tester.pump(const Duration(milliseconds: 900));
+    }
+    await pumpUntil(tester, find.text(l.playYourScore(100)));
+    final progress = await eventually(
+      () async =>
+          ((await parent.dio.get<dynamic>(
+                    '/families/${parent.familyId}/children/$omar/game-progress',
+                  )).data['data']
+                  as List)
+              .cast<Map>(),
+      (p) => p.any((x) => x['best_score'] == 100),
+    );
+    expect(progress.any((x) => x['best_score'] == 100), isTrue);
+    semantics.dispose();
+  });
 }
