@@ -46,6 +46,8 @@ class AppShell extends ConsumerStatefulWidget {
 
 class _AppShellState extends ConsumerState<AppShell> {
   late final AppLifecycleListener _lifecycle;
+  late final PushService _push;
+  void Function(String)? _onSignal;
   Timer? _notificationTimer;
   final Set<String> _seenNotificationIds = {};
   bool _notificationsInitialized = false;
@@ -172,6 +174,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   void dispose() {
     _stopNotificationPolling();
     _lifecycle.dispose();
+    if (_push.onSignal == _onSignal) _push.onSignal = null;
     if (DeepLinks.parentOpener == _openParentRoute) {
       DeepLinks.parentOpener = null;
     }

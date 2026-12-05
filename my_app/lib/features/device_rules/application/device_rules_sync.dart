@@ -156,6 +156,10 @@ class DeviceRulesSync {
         'error': ?result.error,
       });
 
+      // A newer rule is already waiting: apply it first. Command acks,
+      // usage and the app list go up on that (last) pass instead of delaying
+      // it (the status report above already settles sync_rules commands).
+      if (_rerun) return;
       await _ackCommands(version);
       if (caps['usage_reporting'] == 'available') await _uploadUsage();
       await _uploadApps();

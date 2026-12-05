@@ -122,124 +122,129 @@ Future<void> showInviteSheet(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (ctx) => StatefulBuilder(
-      builder: (ctx, setState) {
-        final players = ref.watch(matchPlayersProvider);
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              0,
-              AppSpacing.lg,
-              AppSpacing.lg,
-            ),
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(l.playInviteSomeone, style: ctx.type.titleLarge),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(l.playPickGame, style: ctx.type.labelLarge),
-                  const SizedBox(height: AppSpacing.xs),
-                  RadioGroup<String>(
-                    groupValue: game.slug,
-                    onChanged: (v) => setState(
-                      () => game = games.firstWhere((g) => g.slug == v),
-                    ),
-                    child: Column(
-                      children: [
-                        for (final g in games)
-                          RadioListTile<String>(
-                            value: g.slug,
-                            title: Text(g.title),
-                            subtitle: g.description == null
-                                ? null
-                                : Text(g.description!),
-                            secondary: IconButton(
-                              tooltip: l.playHowToPlay,
-                              icon: const Icon(Icons.help_outline_rounded),
-                              onPressed: () =>
-                                  showHowToPlay(ctx, g.title, g.howToPlay),
+    // The sheet is its own route: it watches through its own Consumer, or it
+    // would never rebuild when the player list arrives.
+    builder: (ctx) => Consumer(
+      builder: (ctx, sheetRef, _) => StatefulBuilder(
+        builder: (ctx, setState) {
+          final players = sheetRef.watch(matchPlayersProvider);
+          return SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                0,
+                AppSpacing.lg,
+                AppSpacing.lg,
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(l.playInviteSomeone, style: ctx.type.titleLarge),
+                    const SizedBox(height: AppSpacing.md),
+                    Text(l.playPickGame, style: ctx.type.labelLarge),
+                    const SizedBox(height: AppSpacing.xs),
+                    RadioGroup<String>(
+                      groupValue: game.slug,
+                      onChanged: (v) => setState(
+                        () => game = games.firstWhere((g) => g.slug == v),
+                      ),
+                      child: Column(
+                        children: [
+                          for (final g in games)
+                            RadioListTile<String>(
+                              value: g.slug,
+                              title: Text(g.title),
+                              subtitle: g.description == null
+                                  ? null
+                                  : Text(g.description!),
+                              secondary: IconButton(
+                                tooltip: l.playHowToPlay,
+                                icon: const Icon(Icons.help_outline_rounded),
+                                onPressed: () =>
+                                    showHowToPlay(ctx, g.title, g.howToPlay),
+                              ),
                             ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(l.playPickPlayer, style: ctx.type.labelLarge),
-                  const SizedBox(height: AppSpacing.xs),
-                  players.when(
-                    loading: () => const LinearProgressIndicator(),
-                    error: (e, _) => Text(l.playPlayersError),
-                    data: (ps) => ps.isEmpty
-                        ? Text(l.playNoPlayers, style: ctx.type.bodyMedium)
-                        : Wrap(
-                            spacing: AppSpacing.sm,
-                            runSpacing: AppSpacing.sm,
-                            children: [
-                              for (final p in ps)
-                                ChoiceChip(
-                                  label: Text(p.name),
-                                  avatar: Icon(
-                                    p.type == 'parent'
-                                        ? Icons.face_rounded
-                                        : Icons.child_care_rounded,
-                                    size: 18,
-                                  ),
-                                  selected: who?.id == p.id,
-                                  onSelected: (_) => setState(() => who = p),
-                                ),
-                            ],
-                          ),
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  FilledButton.icon(
-                    onPressed: who == null || sending
-                        ? null
-                        : () async {
-                            setState(() => sending = true);
-                            try {
-                              final m = await ref
-                                  .read(matchApiProvider)
-                                  .invite(game.slug, who!);
-                              ref.read(matchSignalProvider.notifier).state++;
-                              if (!ctx.mounted) return;
-                              Navigator.of(ctx).pop();
-                              if (context.mounted) {
-                                await Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) => MatchScreen(matchId: m.id),
-                                  ),
-                                );
-                              }
-                            } on ApiException catch (e) {
-                              setState(() => sending = false);
-                              if (ctx.mounted) {
-                                ScaffoldMessenger.of(ctx).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      e.rawMessage ?? l.playPlayersError,
-                                    ),
-                                  ),
-                                );
-                              }
-                            }
-                          },
-                    icon: const Icon(Icons.send_rounded),
-                    label: Text(l.playSendInvite),
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(
-                        AppSizes.minTouchTargetKid,
+                        ],
                       ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: AppSpacing.md),
+                    Text(l.playPickPlayer, style: ctx.type.labelLarge),
+                    const SizedBox(height: AppSpacing.xs),
+                    players.when(
+                      loading: () => const LinearProgressIndicator(),
+                      error: (e, _) => Text(l.playPlayersError),
+                      data: (ps) => ps.isEmpty
+                          ? Text(l.playNoPlayers, style: ctx.type.bodyMedium)
+                          : Wrap(
+                              spacing: AppSpacing.sm,
+                              runSpacing: AppSpacing.sm,
+                              children: [
+                                for (final p in ps)
+                                  ChoiceChip(
+                                    label: Text(p.name),
+                                    avatar: Icon(
+                                      p.type == 'parent'
+                                          ? Icons.face_rounded
+                                          : Icons.child_care_rounded,
+                                      size: 18,
+                                    ),
+                                    selected: who?.id == p.id,
+                                    onSelected: (_) => setState(() => who = p),
+                                  ),
+                              ],
+                            ),
+                    ),
+                    const SizedBox(height: AppSpacing.xl),
+                    FilledButton.icon(
+                      onPressed: who == null || sending
+                          ? null
+                          : () async {
+                              setState(() => sending = true);
+                              try {
+                                final m = await ref
+                                    .read(matchApiProvider)
+                                    .invite(game.slug, who!);
+                                ref.read(matchSignalProvider.notifier).state++;
+                                if (!ctx.mounted) return;
+                                Navigator.of(ctx).pop();
+                                if (context.mounted) {
+                                  await Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) =>
+                                          MatchScreen(matchId: m.id),
+                                    ),
+                                  );
+                                }
+                              } on ApiException catch (e) {
+                                setState(() => sending = false);
+                                if (ctx.mounted) {
+                                  ScaffoldMessenger.of(ctx).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        e.rawMessage ?? l.playPlayersError,
+                                      ),
+                                    ),
+                                  );
+                                }
+                              }
+                            },
+                      icon: const Icon(Icons.send_rounded),
+                      label: Text(l.playSendInvite),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(
+                          AppSizes.minTouchTargetKid,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     ),
   );
 }

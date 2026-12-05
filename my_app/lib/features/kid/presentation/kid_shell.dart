@@ -46,6 +46,8 @@ class KidShell extends ConsumerStatefulWidget {
 class _KidShellState extends ConsumerState<KidShell> {
   late final AppLifecycleListener _lifecycle;
   late final ChildPulse _pulse;
+  late final PushService _push;
+  void Function(String)? _onSignal;
 
   @override
   void initState() {
@@ -65,7 +67,11 @@ class _KidShellState extends ConsumerState<KidShell> {
         _backgroundWork();
       },
     );
-    ref.read(pushServiceProvider).onSignal = (signal) {
+    _push = ref.read(pushServiceProvider);
+    _push.onSignal = _onSignal = (signal) {
+      // A push can land after this shell is gone (sign-out, unpair,
+      // relaunch): never touch ref then.
+      if (!mounted) return;
       switch (signal) {
         case 'sync_rules':
           ref.read(deviceRulesSyncProvider).sync();
@@ -141,6 +147,7 @@ class _KidShellState extends ConsumerState<KidShell> {
   void dispose() {
     _lifecycle.dispose();
     _pulse.stop();
+    if (_push.onSignal == _onSignal) _push.onSignal = null;
     if (DeepLinks.kidOpener == _openKidRoute) DeepLinks.kidOpener = null;
     super.dispose();
   }
