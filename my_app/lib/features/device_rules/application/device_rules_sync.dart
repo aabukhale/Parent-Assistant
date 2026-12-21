@@ -45,6 +45,16 @@ class DeviceRulesSync {
 
   Timer? _timer;
   bool _running = false;
+
+  /// Whether a sync pass is running right now (for tests / diagnostics).
+  bool get isSyncing => _running;
+
+  /// A trigger (push, pulse, resume) that arrived while a sync was running.
+  /// It must not be dropped: the running sync may have fetched the policy
+  /// *before* the parent's newest change (rapid lock → unlock), so one more
+  /// pass runs as soon as the current one ends.
+  bool _rerun = false;
+  Future<void>? _inFlight;
   DateTime? _lastAppsUpload;
 
   void startPeriodic() {
@@ -75,8 +85,30 @@ class DeviceRulesSync {
     }
   }
 
-  Future<void> sync() async {
-    if (_running) return;
+  /// Runs a sync, or — if one is already running — schedules exactly one
+  /// more pass after it and returns a future that completes when that pass
+  /// is done. Repeated triggers collapse into that single extra pass.
+  Future<void> sync() {
+    final running = _inFlight;
+    if (running != null) {
+      _rerun = true;
+      return running;
+    }
+    return _inFlight = _loop();
+  }
+
+  Future<void> _loop() async {
+    try {
+      do {
+        _rerun = false;
+        await _syncOnce();
+      } while (_rerun);
+    } finally {
+      _inFlight = null;
+    }
+  }
+
+  Future<void> _syncOnce() async {
     _running = true;
     try {
       final caps = await _native.capabilities();
@@ -124,6 +156,10 @@ class DeviceRulesSync {
         'error': ?result.error,
       });
 
+      // A newer rule is already waiting: apply it first. Command acks,
+      // usage and the app list go up on that (last) pass instead of delaying
+      // it (the status report above already settles sync_rules commands).
+      if (_rerun) return;
       await _ackCommands(version);
       if (caps['usage_reporting'] == 'available') await _uploadUsage();
       await _uploadApps();

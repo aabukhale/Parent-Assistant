@@ -22,6 +22,10 @@ import '../notifications/application/notifications_controller.dart';
 import '../notifications/presentation/inbox_screen.dart';
 import '../notifications/data/notifications_repository.dart';
 import '../notifications/push/push_service.dart';
+import '../learn/presentation/parent_courses_screen.dart';
+import '../play/application/play_providers.dart';
+import '../play/presentation/match/match_screen.dart';
+import '../play/presentation/parent_play_screen.dart';
 import '../remote/presentation/parent_remote_screen.dart';
 import '../safety/presentation/family_map_screen.dart';
 import '../safety/presentation/parent_safety_screen.dart';
@@ -42,6 +46,8 @@ class AppShell extends ConsumerStatefulWidget {
 
 class _AppShellState extends ConsumerState<AppShell> {
   late final AppLifecycleListener _lifecycle;
+  late final PushService _push;
+  void Function(String)? _onSignal;
   Timer? _notificationTimer;
   final Set<String> _seenNotificationIds = {};
   bool _notificationsInitialized = false;
@@ -124,6 +130,12 @@ class _AppShellState extends ConsumerState<AppShell> {
   void initState() {
     super.initState();
     DeepLinks.parentOpener = _openParentRoute;
+    // A child moved or invited: open match screens re-fetch immediately.
+    ref.read(pushServiceProvider).onSignal = (signal) {
+      if (signal == 'game_match') {
+        ref.read(matchSignalProvider.notifier).state++;
+      }
+    };
     _lifecycle = AppLifecycleListener(
       onResume: () {
         _refreshAll();
@@ -162,6 +174,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   void dispose() {
     _stopNotificationPolling();
     _lifecycle.dispose();
+    if (_push.onSignal == _onSignal) _push.onSignal = null;
     if (DeepLinks.parentOpener == _openParentRoute) {
       DeepLinks.parentOpener = null;
     }
@@ -208,6 +221,13 @@ class _AppShellState extends ConsumerState<AppShell> {
         push(const FamilyMapScreen());
       case 'remote' when s.length >= 3:
         push(ParentRemoteScreen(sessionId: s[2]));
+      case 'games' when s.length >= 3:
+        push(const ParentPlayScreen());
+        push(MatchScreen(matchId: s[2]));
+      case 'games':
+        push(const ParentPlayScreen());
+      case 'courses':
+        push(const ParentCoursesScreen());
       case 'challenges' when s.length >= 3:
         push(ChallengeDetailScreen(challengeId: s[2]));
       case 'challenges':

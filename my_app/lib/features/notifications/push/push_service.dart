@@ -70,8 +70,15 @@ class FirebasePushMessaging implements PushMessaging {
       (await _m.getNotificationSettings()).authorizationStatus;
 
   @override
-  Future<AuthorizationStatus> requestPermission() async =>
-      (await _m.requestPermission()).authorizationStatus;
+  Future<AuthorizationStatus> requestPermission() async {
+    try {
+      return (await _m.requestPermission()).authorizationStatus;
+    } on FirebaseException {
+      // Android: "a request for permissions is already running" (the system
+      // dialog from an earlier call is still open). Report the current state.
+      return authorizationStatus();
+    }
+  }
 
   @override
   Future<String?> apnsToken() => _m.getAPNSToken();

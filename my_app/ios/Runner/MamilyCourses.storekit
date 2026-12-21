@@ -1,0 +1,55 @@
+{
+  "identifier" : "6C1F3E0A-6B8B-4C55-9E2B-4E4B2B6C0A11",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "2.99",
+      "familyShareable" : false,
+      "internalID" : "6755000001",
+      "localizations" : [
+        {
+          "description" : "Needs and wants, saving and a spending plan — for one child.",
+          "displayName" : "Money Smart Kids",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "mamily.course.money_smart",
+      "referenceName" : "Money Smart Kids (course, one child)",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "3.99",
+      "familyShareable" : false,
+      "internalID" : "6755000002",
+      "localizations" : [
+        {
+          "description" : "Steps, loops and debugging — for one child.",
+          "displayName" : "Little Coders",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "mamily.course.little_coders",
+      "referenceName" : "Little Coders (course, one child)",
+      "type" : "Consumable"
+    }
+  ],
+  "settings" : {
+    "_applicationInternalID" : "6755000000",
+    "_developerTeamID" : "9826A535WG",
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : [
+
+    ]
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}
