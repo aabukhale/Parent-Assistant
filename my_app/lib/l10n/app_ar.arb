@@ -928,7 +928,7 @@
   "devicesFieldName": "اسم الجهاز",
   "gamesTitle": "الألعاب",
   "gamesEmpty": "لا توجد ألعاب متاحة بعد",
-  "gamesPreviewNote": "معاينة أبوية لكتالوج الألعاب. لا يمكن لعب الألعاب داخل التطبيق بعد — لا يوجد محرك ألعاب.",
+  "gamesPreviewNote": "معاينة أبوية لكتالوج الألعاب. يلعب الأطفال الألعاب الفردية من قسم الألعاب، وتُلعب الألعاب الجماعية معك، كلٌّ على هاتفه.",
   "gameTypeMemory": "ذاكرة",
   "gameTypePuzzle": "أحجية",
   "gameTypeQuiz": "اختبار",
@@ -3030,6 +3030,356 @@
   "@childLanguageSaved": {
     "placeholders": {
       "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kidTabGames": "ألعاب",
+  "kidTabLearn": "تعلّم",
+  "playSolo": "ألعب وحدي",
+  "playTogether": "نلعب معًا",
+  "playNoGames": "لا توجد ألعاب بعد.",
+  "playHowToPlay": "طريقة اللعب",
+  "playChooseLevel": "اختر المستوى",
+  "playLevelEasy": "سهل",
+  "playLevelMedium": "متوسط",
+  "playLevelHard": "صعب",
+  "playStart": "ابدأ",
+  "playAgain": "العب مرة أخرى",
+  "playChangeLevel": "غيّر المستوى",
+  "playBackToGames": "العودة إلى الألعاب",
+  "playBestScore": "أفضل نتيجة: {score}",
+  "@playBestScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "playYourScore": "نتيجتك {score}!",
+  "@playYourScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "playNotSaved": "لعبت بدون اتصال، لذلك لم تُحفظ هذه النتيجة.",
+  "playUnknownGame": "هذه اللعبة تحتاج إلى تحديث التطبيق.",
+  "playRoundOf": "الجولة {n} من {total}",
+  "@playRoundOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "playMovesPairs": "الحركات: {moves} · الأزواج: {found}/{total}",
+  "@playMovesPairs": {
+    "placeholders": {
+      "moves": {
+        "type": "int"
+      },
+      "found": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "playCardFaceDown": "البطاقة {n}، مقلوبة",
+  "@playCardFaceDown": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "playCardFaceUp": "البطاقة {n}، مكشوفة",
+  "@playCardFaceUp": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "playWhatComesNext": "ما الذي يأتي بعد ذلك؟",
+  "playShapeCircle": "دائرة",
+  "playShapeSquare": "مربع",
+  "playShapeTriangle": "مثلث",
+  "playShapeStar": "نجمة",
+  "playSteps": "الخطوات: {n}",
+  "@playSteps": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "playUp": "أعلى",
+  "playDown": "أسفل",
+  "playLeft": "يسار",
+  "playRight": "يمين",
+  "playMazeSemantics": "متاهة. استخدم أزرار الأسهم لتحريك الدعسوقة إلى الزهرة.",
+  "playFindPicture": "اعثر على صورة",
+  "playTapInOrder": "اضغط على الخطوات بالترتيب الصحيح",
+  "playTakeBack": "تراجع",
+  "playNotQuite": "ليس تمامًا — اضغط على خطوة لإرجاعها وحاول مجددًا.",
+  "playCheckOrder": "تحقّق من الترتيب",
+  "playSecondsLeft": "بقي {n} ثوانٍ",
+  "@playSecondsLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "playInviteSomeone": "ادعُ أحدًا للعب",
+  "playNoMatches": "لا توجد ألعاب جارية. ادعُ أحدًا من عائلتك!",
+  "playRecent": "ألعاب حديثة",
+  "playWith": "مع {name}",
+  "@playWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playPillInvite": "دعوة",
+  "playPillWaiting": "بانتظار",
+  "playPillYourTurn": "دورك",
+  "playPillTheirTurn": "دورهم",
+  "playPillWon": "فزت",
+  "playPillLost": "انتهت",
+  "playPillEnded": "أُلغيت",
+  "playPickGame": "اللعبة",
+  "playPickPlayer": "العب مع",
+  "playNoPlayers": "لا يوجد أحد آخر في عائلتك يمكنه اللعب بعد.",
+  "playPlayersError": "تعذّر تحميل عائلتك. حاول مجددًا.",
+  "playSendInvite": "أرسل الدعوة",
+  "playInvitedYou": "دعاك {name} للعب",
+  "@playInvitedYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playWaitingToAccept": "بانتظار موافقة {name}…",
+  "@playWaitingToAccept": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playYourTurn": "دورك!",
+  "playTheirTurn": "دور {name}…",
+  "@playTheirTurn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playDraw": "تعادل!",
+  "playYouWon": "فزت!",
+  "playTheyWon": "فاز {name} هذه المرة.",
+  "@playTheyWon": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playOtherLeft": "غادر {name} اللعبة — لقد فزت.",
+  "@playOtherLeft": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playDeclined": "تم رفض الدعوة.",
+  "playCancelled": "أُلغيت هذه اللعبة.",
+  "playAccept": "هيا نلعب",
+  "playNotNow": "ليس الآن",
+  "playCancelInvite": "إلغاء الدعوة",
+  "playLeave": "غادر اللعبة",
+  "playLeaveTitle": "مغادرة اللعبة؟",
+  "playLeaveBody": "سيفوز اللاعب الآخر إذا غادرت.",
+  "playRematch": "جولة جديدة",
+  "playYou": "أنت",
+  "playInvited": "مدعو",
+  "playSquareEmpty": "المربع {n}، فارغ",
+  "@playSquareEmpty": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "playSquareTaken": "المربع {n}، {name}",
+  "@playSquareTaken": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playLineOpen": "الخط {n}، فارغ",
+  "@playLineOpen": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "playLineDrawn": "الخط {n}، مرسوم",
+  "@playLineDrawn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "playWithYourChild": "العب مع طفلك",
+  "playWithYourChildBody": "ألعاب بالأدوار لشخصين — كلٌّ منكما يلعب على هاتفه.",
+  "learnMyCourses": "دوراتي",
+  "learnAskParent": "اطلب من أحد والديك فتحها",
+  "learnNoCourses": "لا توجد دورات بعد.",
+  "learnLockedShort": "مقفلة — يمكن لأحد والديك فتحها",
+  "learnLockedTitle": "هذه الدورة مقفلة",
+  "learnLockedBody": "اطلب من أحد والديك فتح هذه الدورة لك. يمكنك تجربة الدرس المجاني الآن.",
+  "learnLessonsDone": "أنجزت {done} من {total} دروس",
+  "@learnLessonsDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "learnContinue": "تابع",
+  "learnStart": "ابدأ",
+  "learnLessonN": "{n}. {title}",
+  "@learnLessonN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "learnFreePreview": "معاينة مجانية",
+  "learnMinutes": "{n} د",
+  "@learnMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "learnLesson": "درس",
+  "learnEmptyLesson": "لا يحتوي هذا الدرس على محتوى بعد.",
+  "learnLessonDone": "أنهيت الدرس!",
+  "learnNextLesson": "الدرس التالي",
+  "learnBackToCourse": "العودة إلى الدورة",
+  "learnStepOf": "الخطوة {n} من {total}",
+  "@learnStepOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "learnRight": "صحيح!",
+  "learnTryAgain": "ليس تمامًا — جرّب إجابة أخرى.",
+  "learnNext": "التالي",
+  "learnFinish": "إنهاء",
+  "learnCoursesTitle": "الدورات",
+  "learnCoursesNavBody": "دورات قصيرة يفتحها أطفالك من قسم التعلّم",
+  "learnCoursesIntro": "افتح دورة لطفل واحد في كل مرة. يراها طفلك في قسم التعلّم فور تأكيد المتجر للدفع.",
+  "learnFree": "مجانية للجميع",
+  "learnUnlockedFor": "مفتوحة لـ {n} من {total}",
+  "@learnUnlockedFor": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "learnCourseMeta": "{lessons} دروس · حوالي {minutes} د",
+  "@learnCourseMeta": {
+    "placeholders": {
+      "lessons": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "learnWhoHasIt": "من لديه الدورة",
+  "learnUnlocked": "مفتوحة",
+  "learnBuyFor": "افتحها لـ",
+  "learnBuy": "افتح",
+  "learnBuyForChild": "افتحها لـ {name} · {price}",
+  "@learnBuyForChild": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "learnStorePrice": "السعر: {price} (من المتجر)",
+  "@learnStorePrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "learnNotOnSale": "هذه الدورة غير معروضة للبيع في هذا المتجر بعد.",
+  "learnStoreUnavailable": "لم يُرجع المتجر سعرًا لهذه الدورة، لذلك لا يمكن شراؤها الآن.",
+  "learnPurchaseNote": "يتم الدفع عبر حسابك في App Store / Google Play. تُمنح الدورة فقط بعد تأكيد المتجر للدفع، وللطفل الذي اخترته فقط.",
+  "learnLessons": "الدروس",
+  "learnFlowInStore": "أكمل الدفع في المتجر…",
+  "learnFlowVerifying": "جارٍ تأكيد الدفع مع المتجر…",
+  "learnFlowPending": "الدفع بانتظار الموافقة. ستُفتح الدورة عند إتمامه.",
+  "learnFlowDone": "تم فتحها لـ {name}.",
+  "@learnFlowDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "learnFlowCancelled": "أُلغي الشراء. لم يتم خصم أي مبلغ.",
+  "learnFlowFailed": "تعذّر تأكيد الشراء: {reason}",
+  "@learnFlowFailed": {
+    "placeholders": {
+      "reason": {
         "type": "String"
       }
     }

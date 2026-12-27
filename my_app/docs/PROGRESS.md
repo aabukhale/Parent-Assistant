@@ -342,3 +342,9 @@ in the child's language; a re-paired phone no longer targeted by the previous
 child's notifications. Not verified: real APNs/FCM delivery (no Apple account
 signed in to Xcode on this Mac, no FCM service account here), notification
 tap routing on screen, Android on a device (emulator ran out of memory).
+
+## Session 2026-12-06 — Games, paid courses, real-time controls
+
+Branch `feature/games-courses-controls` (both repos). Full report, the
+four-pairing matrix, latencies, store setup and tomorrow's checklist:
+**`docs/HANDOFF-2026-12-06.md`**.

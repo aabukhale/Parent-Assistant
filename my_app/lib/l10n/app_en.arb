@@ -931,7 +931,7 @@
   "devicesFieldName": "Device name",
   "gamesTitle": "Games",
   "gamesEmpty": "No games available yet",
-  "gamesPreviewNote": "A parent preview of the game catalog. Games can't be played inside this app yet — there is no game engine.",
+  "gamesPreviewNote": "A parent preview of the game catalog. Children play the solo games in their Games tab; together games are played with you, each on your own phone.",
   "gameTypeMemory": "Memory",
   "gameTypePuzzle": "Puzzle",
   "gameTypeQuiz": "Quiz",
@@ -3033,6 +3033,356 @@
   "@childLanguageSaved": {
     "placeholders": {
       "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kidTabGames": "Games",
+  "kidTabLearn": "Learn",
+  "playSolo": "Play on my own",
+  "playTogether": "Play together",
+  "playNoGames": "No games yet.",
+  "playHowToPlay": "How to play",
+  "playChooseLevel": "Choose a level",
+  "playLevelEasy": "Easy",
+  "playLevelMedium": "Medium",
+  "playLevelHard": "Hard",
+  "playStart": "Start",
+  "playAgain": "Play again",
+  "playChangeLevel": "Change level",
+  "playBackToGames": "Back to games",
+  "playBestScore": "Best score: {score}",
+  "@playBestScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "playYourScore": "You scored {score}!",
+  "@playYourScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "playNotSaved": "You played offline, so this score wasn’t saved.",
+  "playUnknownGame": "This game needs an app update.",
+  "playRoundOf": "Round {n} of {total}",
+  "@playRoundOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "playMovesPairs": "Moves: {moves} · Pairs: {found}/{total}",
+  "@playMovesPairs": {
+    "placeholders": {
+      "moves": {
+        "type": "int"
+      },
+      "found": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "playCardFaceDown": "Card {n}, face down",
+  "@playCardFaceDown": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "playCardFaceUp": "Card {n}, face up",
+  "@playCardFaceUp": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "playWhatComesNext": "What comes next?",
+  "playShapeCircle": "circle",
+  "playShapeSquare": "square",
+  "playShapeTriangle": "triangle",
+  "playShapeStar": "star",
+  "playSteps": "Steps: {n}",
+  "@playSteps": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "playUp": "Up",
+  "playDown": "Down",
+  "playLeft": "Left",
+  "playRight": "Right",
+  "playMazeSemantics": "Maze. Use the arrow buttons to move the ladybug to the flower.",
+  "playFindPicture": "Find the picture for",
+  "playTapInOrder": "Tap the steps in the right order",
+  "playTakeBack": "Take back",
+  "playNotQuite": "Not quite — tap a step to move it back and try again.",
+  "playCheckOrder": "Check my order",
+  "playSecondsLeft": "{n} seconds left",
+  "@playSecondsLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "playInviteSomeone": "Invite someone to play",
+  "playNoMatches": "No games in progress. Invite someone from your family!",
+  "playRecent": "Recent games",
+  "playWith": "With {name}",
+  "@playWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playPillInvite": "Invite",
+  "playPillWaiting": "Waiting",
+  "playPillYourTurn": "Your turn",
+  "playPillTheirTurn": "Their turn",
+  "playPillWon": "You won",
+  "playPillLost": "Finished",
+  "playPillEnded": "Ended",
+  "playPickGame": "Game",
+  "playPickPlayer": "Play with",
+  "playNoPlayers": "No one else in your family can play yet.",
+  "playPlayersError": "Couldn’t load your family. Try again.",
+  "playSendInvite": "Send invitation",
+  "playInvitedYou": "{name} invited you to play",
+  "@playInvitedYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playWaitingToAccept": "Waiting for {name} to accept…",
+  "@playWaitingToAccept": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playYourTurn": "Your turn!",
+  "playTheirTurn": "{name}’s turn…",
+  "@playTheirTurn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playDraw": "It’s a draw!",
+  "playYouWon": "You won!",
+  "playTheyWon": "{name} won this time.",
+  "@playTheyWon": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playOtherLeft": "{name} left the game — you win.",
+  "@playOtherLeft": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playDeclined": "The invitation was declined.",
+  "playCancelled": "This game was cancelled.",
+  "playAccept": "Let’s play",
+  "playNotNow": "Not now",
+  "playCancelInvite": "Cancel invitation",
+  "playLeave": "Leave game",
+  "playLeaveTitle": "Leave this game?",
+  "playLeaveBody": "The other player wins if you leave.",
+  "playRematch": "Rematch",
+  "playYou": "You",
+  "playInvited": "Invited",
+  "playSquareEmpty": "Square {n}, empty",
+  "@playSquareEmpty": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "playSquareTaken": "Square {n}, {name}",
+  "@playSquareTaken": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playLineOpen": "Line {n}, open",
+  "@playLineOpen": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "playLineDrawn": "Line {n}, drawn",
+  "@playLineDrawn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "playWithYourChild": "Play with your child",
+  "playWithYourChildBody": "Turn-based games for two — each of you plays on your own phone.",
+  "learnMyCourses": "My courses",
+  "learnAskParent": "Ask a parent to unlock",
+  "learnNoCourses": "No courses yet.",
+  "learnLockedShort": "Locked — a parent can unlock it",
+  "learnLockedTitle": "This course is locked",
+  "learnLockedBody": "Ask a parent to unlock this course for you. You can try the free lesson now.",
+  "learnLessonsDone": "{done} of {total} lessons done",
+  "@learnLessonsDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "learnContinue": "Continue",
+  "learnStart": "Start",
+  "learnLessonN": "{n}. {title}",
+  "@learnLessonN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "learnFreePreview": "Free preview",
+  "learnMinutes": "{n} min",
+  "@learnMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "learnLesson": "Lesson",
+  "learnEmptyLesson": "This lesson has no content yet.",
+  "learnLessonDone": "Lesson complete!",
+  "learnNextLesson": "Next lesson",
+  "learnBackToCourse": "Back to the course",
+  "learnStepOf": "Step {n} of {total}",
+  "@learnStepOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "learnRight": "That’s right!",
+  "learnTryAgain": "Not quite — try another answer.",
+  "learnNext": "Next",
+  "learnFinish": "Finish",
+  "learnCoursesTitle": "Courses",
+  "learnCoursesNavBody": "Short courses your children open in their Learn tab",
+  "learnCoursesIntro": "Unlock a course for one child at a time. Your child sees it in their Learn tab as soon as the store confirms the payment.",
+  "learnFree": "Free for everyone",
+  "learnUnlockedFor": "Unlocked for {n} of {total}",
+  "@learnUnlockedFor": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "learnCourseMeta": "{lessons} lessons · about {minutes} min",
+  "@learnCourseMeta": {
+    "placeholders": {
+      "lessons": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "learnWhoHasIt": "Who has it",
+  "learnUnlocked": "Unlocked",
+  "learnBuyFor": "Unlock for",
+  "learnBuy": "Unlock",
+  "learnBuyForChild": "Unlock for {name} · {price}",
+  "@learnBuyForChild": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "learnStorePrice": "Price: {price} (from the store)",
+  "@learnStorePrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "learnNotOnSale": "This course isn’t on sale in this store yet.",
+  "learnStoreUnavailable": "The store didn’t return a price for this course, so it can’t be bought right now.",
+  "learnPurchaseNote": "Paid through your App Store / Google Play account. Access is given only after the store confirms the payment, and only to the child you chose.",
+  "learnLessons": "Lessons",
+  "learnFlowInStore": "Finish the payment in the store…",
+  "learnFlowVerifying": "Confirming the payment with the store…",
+  "learnFlowPending": "The payment is waiting for approval. The course unlocks when it goes through.",
+  "learnFlowDone": "Unlocked for {name}.",
+  "@learnFlowDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "learnFlowCancelled": "The purchase was cancelled. You weren’t charged.",
+  "learnFlowFailed": "The purchase couldn’t be confirmed: {reason}",
+  "@learnFlowFailed": {
+    "placeholders": {
+      "reason": {
         "type": "String"
       }
     }
