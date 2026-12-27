@@ -197,7 +197,7 @@ class _ChildHubScreenState extends ConsumerState<ChildHubScreen> {
                           label: Text('${pulse?.pendingApprovals ?? 0}'),
                           child: const Icon(Icons.inbox_rounded),
                         ),
-                        label: Text(l.todayNeedsYou),
+                        label: Text(l.inboxTitle),
                       ),
                     ),
                   ],

@@ -11,6 +11,7 @@ import '../../learning_goals/presentation/learning_goals_screen.dart';
 import '../../sleep/presentation/sleep_screen.dart';
 import '../../tasks/presentation/tasks_screen.dart';
 import '../application/dashboard_controllers.dart';
+import '../data/models/child_summary.dart';
 import 'dashboard_widgets.dart';
 import 'development_report_screen.dart';
 
@@ -96,6 +97,8 @@ class ChildSummarySection extends ConsumerWidget {
                 child: Text(l.dashTodayTitle, style: context.type.titleSmall),
               ),
               const SizedBox(height: AppSpacing.md),
+              _ScreenTimeCard(time: s.screenTimeToday),
+              const SizedBox(height: AppSpacing.md),
               // Rows sized to their content (a fixed aspect ratio overflowed
               // with longer values, Arabic text or large font sizes).
               DashboardTileGrid(
@@ -106,24 +109,6 @@ class ChildSummarySection extends ConsumerWidget {
                     icon: Icons.stars_rounded,
                     tone: AppTone.warning,
                     onTap: () => _go(context, ref, const TasksScreen()),
-                  ),
-                  DashboardStatTile(
-                    label: s.screenTimeToday.hasLimit
-                        ? l.dashScreenTimeUsedOfLimit(
-                            formatDurationMinutes(
-                              context,
-                              s.screenTimeToday.effectiveLimitMinutes!,
-                            ),
-                          )
-                        : l.dashScreenTimeToday,
-                    value: s.screenTimeToday.measured
-                        ? formatDurationMinutes(
-                            context,
-                            s.screenTimeToday.usedMinutes,
-                          )
-                        : l.dashNotMeasured,
-                    icon: Icons.phone_android_rounded,
-                    tone: AppTone.brand,
                   ),
                   DashboardStatTile(
                     label: l.dashLastSleep,
@@ -198,4 +183,60 @@ class ChildSummarySection extends ConsumerWidget {
       ],
     ),
   );
+}
+
+class _ScreenTimeCard extends StatelessWidget {
+  const _ScreenTimeCard({required this.time});
+
+  final ScreenTimeToday time;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final limit = time.effectiveLimitMinutes;
+    final remaining = time.remainingMinutes;
+    final title = l.dashScreenTimeToday;
+    final usage = time.measured
+        ? formatDurationMinutes(context, time.usedMinutes)
+        : l.dashNotMeasured;
+
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.phone_android_rounded,
+                color: context.mamily.brand.foreground,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(child: Text(title, style: context.type.titleSmall)),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(usage, style: context.type.headlineSmall),
+          if (limit != null)
+            Text(
+              l.dashScreenTimeUsedOfLimit(
+                formatDurationMinutes(context, limit),
+              ),
+              style: context.type.bodyMedium,
+            ),
+          if (time.measured && limit != null && limit > 0) ...[
+            const SizedBox(height: AppSpacing.md),
+            LinearProgressIndicator(
+              value: (time.usedMinutes / limit).clamp(0.0, 1.0).toDouble(),
+              semanticsLabel: title,
+              semanticsValue: usage,
+            ),
+          ],
+          if (time.measured && remaining != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(l.kidTimeLeft(remaining), style: context.type.bodyMedium),
+          ],
+        ],
+      ),
+    );
+  }
 }

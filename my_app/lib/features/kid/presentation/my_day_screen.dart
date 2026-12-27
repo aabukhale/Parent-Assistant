@@ -79,44 +79,38 @@ class MyDayScreen extends ConsumerWidget {
                     const SizedBox(height: AppSpacing.sm),
                     FreshnessLine(fetchedAt: fresh.fetchedAt, fromCache: true),
                   ],
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 7,
-                    ),
-                    child: OutlinedButton.icon(
-                      onPressed: onOpenDiscover,
-                      icon: const Icon(Icons.auto_awesome_rounded),
-                      label: const Text('اكتشف روتيني وتحديات عائلتي'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF7651BA),
-                        side: const BorderSide(color: Color(0xFFD6C2FF)),
-                        minimumSize: const Size.fromHeight(48),
-                      ),
-                    ),
-                  ),
-                  const _ScreenTimeStatus(),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
-                    child: OutlinedButton.icon(
-                      onPressed: onOpenScreenTime,
-                      icon: const Icon(Icons.pie_chart_rounded),
-                      label: const Text('تفاصيل وقت الشاشة'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF7651BA),
-                        side: const BorderSide(color: Color(0xFFD9C9FF)),
-                        minimumSize: const Size.fromHeight(48),
-                      ),
-                    ),
-                  ),
                   if (journey != null && journey.isLive) ...[
                     JourneyBanner(journey: journey),
                     const SizedBox(height: AppSpacing.lg),
                   ],
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: KidSectionTitle(context.l10n.kidTodayPlan),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
                     child: _NextStepCard(day: fresh.value),
                   ),
+                  if (fresh.value.timeline.isNotEmpty) ...[
+                    for (final item in fresh.value.timeline) ...[
+                      _TimelineTile(item: item),
+                      const SizedBox(height: AppSpacing.md),
+                    ],
+                  ],
+                  if (onOpenDiscover != null)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: TextButton.icon(
+                          onPressed: onOpenDiscover,
+                          icon: const Icon(Icons.auto_awesome_rounded),
+                          label: Text(context.l10n.kidRoutineChallenges),
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: AppSpacing.sm),
+                  _ScreenTimeStatus(onOpenDetails: onOpenScreenTime),
                   if (fresh.value.newEncouragements.isNotEmpty) ...[
                     KidSectionTitle(context.l10n.kidMessages),
                     for (final e in fresh.value.newEncouragements)
@@ -128,13 +122,6 @@ class MyDayScreen extends ConsumerWidget {
                       padding: EdgeInsets.symmetric(horizontal: 12),
                       child: _MoodPrompt(),
                     ),
-                  ],
-                  if (fresh.value.timeline.isNotEmpty) ...[
-                    KidSectionTitle(context.l10n.kidTodayPlan),
-                    for (final item in fresh.value.timeline) ...[
-                      _TimelineTile(item: item),
-                      const SizedBox(height: AppSpacing.md),
-                    ],
                   ],
                   if (fresh.value.rewardGoal != null) ...[
                     KidSectionTitle(context.l10n.kidSavingFor),
@@ -813,7 +800,15 @@ class _MoodPrompt extends StatelessWidget {
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  if (i < 4)
+                                  if (i == 2)
+                                    const SizedBox(
+                                      width: 61,
+                                      height: 61,
+                                      child: Center(
+                                        child: Text('😐', style: TextStyle(fontSize: 46)),
+                                      ),
+                                    )
+                                  else if (i < 4)
                                     Image.asset(
                                       'assets/images/mood_3d_$i.png',
                                       width: 61,
@@ -1011,14 +1006,16 @@ class _HelpButton extends StatelessWidget {
 /// thing they can do about it. Never claims enforcement this phone hasn't
 /// confirmed: without it, the limit is described as the family's plan.
 class _ScreenTimeStatus extends ConsumerWidget {
-  const _ScreenTimeStatus();
+  const _ScreenTimeStatus({this.onOpenDetails});
+
+  final VoidCallback? onOpenDetails;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final c = context.mamily;
     final st = ref.watch(kidScreenTimeProvider).valueOrNull?.value;
-    if (st == null) return const SizedBox.shrink();
+    if (st == null && onOpenDetails == null) return const SizedBox.shrink();
 
     String hhmm(DateTime t) =>
         MaterialLocalizations.of(context).formatTimeOfDay(
@@ -1026,18 +1023,21 @@ class _ScreenTimeStatus extends ConsumerWidget {
           alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
         );
 
-    final pending = st.pending;
+    final pending = st?.pending;
+    final limit = st?.limitMinutes;
+    final remaining = st?.remainingMinutes;
     final String? headline;
     final IconData icon;
     var tone = c.info;
     var paused = false;
-    if (st.restrictionKind == 'restrict_now') {
+    if (st != null && st.restrictionKind == 'restrict_now') {
       paused = true;
       headline = st.restrictionUntil == null
           ? l.kidPausedNow
           : l.kidPausedUntil(hhmm(st.restrictionUntil!));
       icon = Icons.pause_circle_rounded;
-    } else if (st.restrictionKind == 'schedule' &&
+    } else if (st != null &&
+        st.restrictionKind == 'schedule' &&
         st.restrictionUntil != null) {
       paused = true;
       headline = l.kidPausedNamed(
@@ -1045,13 +1045,13 @@ class _ScreenTimeStatus extends ConsumerWidget {
         hhmm(st.restrictionUntil!),
       );
       icon = Icons.bedtime_rounded;
-    } else if (st.remainingMinutes != null && st.limitMinutes != null) {
-      final left = st.remainingMinutes!;
+    } else if (remaining != null && limit != null) {
+      final left = remaining;
       headline = left > 0 ? l.kidTimeLeft(left) : l.kidTimeUsedUp;
       icon = Icons.timer_rounded;
       if (left == 0) tone = c.warning;
-    } else if (st.limitMinutes != null) {
-      headline = l.kidTimeAgreement(st.limitMinutes!);
+    } else if (limit != null) {
+      headline = l.kidTimeAgreement(limit);
       icon = Icons.timer_rounded;
     } else {
       headline = null;
@@ -1069,7 +1069,9 @@ class _ScreenTimeStatus extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (headline != null)
+            Text(l.stTitle, style: context.type.titleMedium),
+            if (headline != null) ...[
+              const SizedBox(height: AppSpacing.sm),
               Row(
                 children: [
                   Icon(
@@ -1083,11 +1085,20 @@ class _ScreenTimeStatus extends ConsumerWidget {
                   ),
                 ],
               ),
+            ],
             if (paused) ...[
               const SizedBox(height: AppSpacing.xs),
               Text(l.kidPausedStillOk, style: context.type.bodyMedium),
             ],
-            const SizedBox(height: AppSpacing.md),
+            if (!paused && limit != null && limit > 0 && remaining != null) ...[
+              const SizedBox(height: AppSpacing.sm),
+              LinearProgressIndicator(
+                value: (1 - remaining / limit).clamp(0.0, 1.0).toDouble(),
+                semanticsLabel: l.stTitle,
+                semanticsValue: headline,
+              ),
+            ],
+            if (st != null) const SizedBox(height: AppSpacing.md),
             if (pending != null)
               Row(
                 children: [
@@ -1107,7 +1118,7 @@ class _ScreenTimeStatus extends ConsumerWidget {
                   ),
                 ],
               )
-            else
+            else if (st != null)
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size.fromHeight(54),
@@ -1118,6 +1129,12 @@ class _ScreenTimeStatus extends ConsumerWidget {
                 onPressed: () => askForMoreTime(context, ref),
                 icon: const Icon(Icons.more_time_rounded),
                 label: Text(l.kidAskMoreTime),
+              ),
+            if (onOpenDetails != null)
+              TextButton.icon(
+                onPressed: onOpenDetails,
+                icon: const Icon(Icons.pie_chart_rounded),
+                label: Text(l.kidScreenTimeDetails),
               ),
           ],
         ),
