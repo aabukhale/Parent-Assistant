@@ -279,7 +279,7 @@ class MamilyColors extends ThemeExtension<MamilyColors> {
     borderStrong: Color(0xFF8464C1),
     ink: Color(0xFF30205F),
     ink2: Color(0xFF61557E),
-    ink3: Color(0xFF776B93),
+    ink3: Color(0xFF6B5F87),
     action: Color(0xFF7651BA),
     onAction: Color(0xFFFFFFFF),
     actionPressed: Color(0xFF5B389F),

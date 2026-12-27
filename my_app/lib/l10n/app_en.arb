@@ -982,6 +982,9 @@
   "pairButton": "Join",
   "pairScan": "Scan QR code",
   "pairInvalid": "That code doesn't work. It may have expired — ask for a new one.",
+  "pairRetrying": "Can't reach Mamily yet — trying again…",
+  "pairNetworkFailed": "Couldn't connect to Mamily. Check the internet connection, then tap Join — no need to scan again.",
+  "pairLinkNoCode": "The scanned link didn't include a usable code. Type the code shown on the parent's phone.",
   "pairTooMany": "Too many tries. Wait a minute and try again.",
   "pairCameraDenied": "Camera access is off, so scanning can't start. Type the code instead, or allow the camera in Settings.",
   "pairScanInstruction": "Point the camera at the QR code on the parent's phone",
@@ -2978,5 +2981,62 @@
   "kidSetupAlarms": "Allow exact times (Alarms & reminders)",
   "safetyMyPhone": "Your number for the children",
   "safetyMyPhoneHint": "Shown on “Call my parent” in your children’s app.",
-  "safetyMyPhoneMissing": "Add your number so your children can call you from Mamily."
+  "safetyMyPhoneMissing": "Add your number so your children can call you from Mamily.",
+  "pairJoining": "Joining your family…",
+  "pairAlreadySignedIn": "This phone is already signed in. To switch to another child, a parent needs to unpair it first.",
+  "pairWaitingForChild": "Waiting for {name}'s phone…",
+  "@pairWaitingForChild": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pairSuccessTitle": "Paired!",
+  "pairSuccessBody": "{name} is now signed in on {device}.",
+  "@pairSuccessBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "pairSuccessBodyNoDevice": "{name} is now signed in on their phone.",
+  "@pairSuccessBodyNoDevice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "childSessionEndedRevoked": "A parent unpaired this phone. Ask them for a new code to join again.",
+  "childSessionEndedExpired": "You were signed out. Ask a parent for a new code to join again.",
+  "childLanguageTitle": "App language",
+  "childLanguageHint": "{name}'s Mamily app is shown in this language. Your language and other children's languages don't change.",
+  "@childLanguageHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "childLanguageFamilyDefault": "Family default ({language})",
+  "@childLanguageFamilyDefault": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "childLanguageSaved": "Saved. {name}'s phone switches right away, or the next time it's opened.",
+  "@childLanguageSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }
